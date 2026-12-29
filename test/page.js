@@ -3,7 +3,7 @@ const SUP=['en','ru','ua','de','cz'],WA=t=>'https://wa.me/971525337580?text='+en
 let LG='en';const getLang=()=>{let s=null;try{s=localStorage.getItem('nk_lang');}catch(e){}if(SUP.includes(s))return s;const n=(navigator.language||'en').slice(0,2).toLowerCase();return n==='uk'?'ua':n==='cs'?'cz':SUP.includes(n)?n:'en';};
 const t=k=>(NEW[LG]&&NEW[LG][k])??NEW.en[k]??k,old=k=>(typeof I18N!=='undefined'&&(I18N[LG][k]??I18N.en[k]))||'';
 window.tr=t;const nf=n=>new Intl.NumberFormat('en-US').format(Math.round(n));
-qs('.reel').innerHTML=[['inside','f.1'],['motf','f.2'],['ain','f.3'],['fire','f.4'],['jbr','f.5'],['build','f.6']].map(([v,k])=>`<figure><video muted loop playsinline preload="none" poster="film/${v}.jpg" src="film/${v}.mp4"></video><figcaption data-t="${k}"></figcaption></figure>`).join('');
+qs('.reel').innerHTML=['burj','secret','bugatti','zaabeel','then'].map((v,i)=>`<figure><video muted loop playsinline preload="none" poster="film/${v}.jpg" src="film/${v}.mp4"></video><figcaption><b data-t="w.${i+1}"></b><span data-t="f.${i+1}"></span></figcaption></figure>`).join('');
 function words(l){LG=l;document.documentElement.lang=l==='ua'?'uk':l==='cz'?'cs':l;qa('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));qa('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
  if(typeof I18N!=='undefined'){qa('[data-i18n]').forEach(e=>{const v=old(e.dataset.i18n);if(v)e.textContent=v.replace(/<[^>]+>/g,'').replace(/(\d[^\s—]*) — (?=\d)/g,'$1–').replace(/ — /g,', ');});qa('[data-i18n-placeholder]').forEach(e=>e.placeholder=old(e.dataset.i18nPlaceholder));}
  qa('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));qs('.lang-now').textContent=l.toUpperCase();window.dispatchEvent(new Event('words'));}
