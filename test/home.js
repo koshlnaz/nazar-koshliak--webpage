@@ -8,6 +8,6 @@
     const go = p > .0008; if (go) { const ready = was || (!window.stageGo || window.stageGo(17, 420)) && s.blob.some(Boolean); if (ready !== was) { was = ready; el.classList.toggle('going', ready); } } else if (was) { was = false; el.classList.remove('going'); }
     const f = cl(1 - p / .035), u = ez(cl(p / .10)); for (const l of lo) { l.style.opacity = go ? f : ''; l.style.pointerEvents = go && f < .3 ? 'none' : ''; } pins.style.opacity = go ? cl(1 - p / .012) : ''; down.style.opacity = go ? cl(1 - p / .02) : '';
     him.style.opacity = go ? cl(1 - (p - .004) / .03) : ''; word.style.scale = go ? (1 + u * .9).toFixed(3) : ''; word.style.opacity = go ? cl(1 - (p - .02) / .06) : '';
-    document.documentElement.style.setProperty('--hi', p > .63 ? '#fff' : ''); if (p <= .63) document.documentElement.style.removeProperty('--hi'), go || dispatchEvent(new Event('words'));
+    document.getElementById('top').classList.toggle('veil', p > .74 && p < .955); document.documentElement.style.setProperty('--hi', p > .63 ? '#fff' : ''); if (p <= .63) document.documentElement.style.removeProperty('--hi'), go || dispatchEvent(new Event('words'));
   };
 })();

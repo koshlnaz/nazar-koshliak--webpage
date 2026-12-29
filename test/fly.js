@@ -5,6 +5,9 @@
   let seqs = null;
   const seqInfo = () => seqs || (seqs = fetch(ROOT + 'seq/seq.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})));
 
+  /* very fine grain over the sky, so the long soft gradients show no stripes */
+  const GRAIN = (() => { const g = document.createElement('canvas'); g.width = g.height = 256; const q = g.getContext('2d'); if (!q) return null; const d = q.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() + Math.random() - 1; d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 0 ? 255 : 0; d.data[i + 3] = Math.round(Math.abs(v) * 7); } q.putImageData(d, 0, 0); return g; })();
+
   class Scrub {
     constructor(el) {
       this.el = el; this.key = el.dataset.seq; this.cv = el.querySelector('.fc') || el.querySelector('canvas'); this.cx = this.cv.getContext('2d'); this.p = 0; this.cur = 0; this.drawn = -1;
@@ -34,7 +37,7 @@
       this.el.style.setProperty('--p', this.cur.toFixed(4)); if (this.onstep) this.onstep(this.cur);
       if (key === this.drawn && !this.always) return; const g = this.pic(f); if (!g) return; this.paint(g[0]); this.drawn = g[1] === key ? key : -1; for (const k of [1, 2, -1, 3]) { const q = key + (d < 0 ? -k : k); this.get(this.wrap ? ((q % this.n) + this.n) % this.n : q); }
     }
-    paint(im) { const c = this.cx, W = this.W, H = this.H, s = Math.max(W / im.width, H / im.height); let w = im.width * s, h = im.height * s, x = (W - w) / 2, y = (H - h) / 2; if (this.box) { const b = this.box(this.cur, x, y, w, h); if (b) { [x, y, w, h] = b; c.clearRect(0, 0, W, H); } } c.drawImage(im, x, y, w, h); }
+    paint(im) { const c = this.cx, W = this.W, H = this.H, s = Math.max(W / im.width, H / im.height); let w = im.width * s, h = im.height * s, x = (W - w) / 2, y = (H - h) / 2; if (this.box) { const b = this.box(this.cur, x, y, w, h); if (b) { [x, y, w, h] = b; c.clearRect(0, 0, W, H); } } c.drawImage(im, x, y, w, h); if (GRAIN) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = this.gr || (this.gr = c.createPattern(GRAIN, 'repeat')); c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; } }
   }
   window.Scrubs = all; document.querySelectorAll('.scrub').forEach(e => new Scrub(e));
   let t0 = 0; const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t; for (const s of all) s.step(dt); door(); };
