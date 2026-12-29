@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nazar Koshliak, property broker in Dubai</title>
+<meta name="description" content="Turn a real model of Downtown Dubai, Dubai Marina or Abu Dhabi through a full day, find a tower, and ask a licensed broker about it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#f6b97e;--ink:#171433;--word:#fff3d6;--sun:#ffc928;--pad:clamp(18px,4vw,60px)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.5 Onest,system-ui,sans-serif;color:#171433;background:#fff;overflow-x:clip}
+h1,h2,h3,p,ol{margin:0}a{color:inherit}button{font:inherit;color:inherit}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:var(--sun);color:#171433;font-weight:700;text-decoration:none;border:0;cursor:pointer}.go:hover{background:#ffd95e}
+:focus-visible{outline:3px solid #171433;outline-offset:3px}
+#stage{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:var(--sky);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}#stage.drag{cursor:grabbing}
+header{position:absolute;z-index:6;inset:0 0 auto;display:flex;align-items:center;gap:28px;padding:18px var(--pad)}
+header b{font-weight:700;font-size:19px;margin-right:auto}header nav{display:flex;gap:26px;font-weight:600;font-size:16px}header nav a{text-decoration:none}header nav a:hover{text-decoration:underline;text-underline-offset:5px}header .go{min-height:44px;padding:0 20px}
+#word{position:absolute;z-index:1;left:50%;top:9.5svh;transform:translateX(-50%);font:900 min(23.3vw,44svh)/.8 Unbounded,sans-serif;letter-spacing:-.018em;color:var(--word);white-space:nowrap;pointer-events:none}
+#him{position:absolute;z-index:2;left:50%;top:13svh;height:88svh;width:auto;max-width:none;transform:translateX(-49%);pointer-events:none}
+#city{position:absolute;z-index:3;left:50%;bottom:2svh;width:max(min(78vw,126svh),640px);aspect-ratio:1.6;transform:translateX(-50%)}
+#city canvas{position:absolute;inset:0;width:100%;height:100%}
+#areas{position:absolute;z-index:7;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:4px}#areas button{border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;font-weight:700;font-size:16px;opacity:.72}#areas button[aria-selected=true]{opacity:1;box-shadow:inset 0 -4px var(--ink)}#areas button:hover{opacity:1}
+#tip{position:absolute;z-index:8;left:0;top:0;pointer-events:none;background:#171433;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;opacity:0;transition:opacity .15s}#tip.on{opacity:1}#tip small{display:block;font-weight:400;font-size:13px}
+#city,#word{transition:translate .45s cubic-bezier(.5,0,.2,1),opacity .35s}.swap #city{translate:0 46%;opacity:0}.swap #word{translate:0 -30%;opacity:0}
+#pins button{position:absolute;left:0;top:0;border:0;background:none;padding:10px 6px 0;cursor:pointer;transform-origin:50% 100%;white-space:nowrap;transition:opacity .25s}
+#pins span{display:block;background:var(--sun);color:#171433;font-weight:600;font-size:14px;line-height:1;padding:8px 12px;border-radius:999px}#pins button:hover span,#pins button:focus-visible span{background:#fff}
+#pins i{display:block;width:2px;height:26px;margin:0 auto;background:var(--sun)}#pins button:hover i{background:#fff}
+.lo{position:absolute;z-index:5;bottom:30px}
+#say{left:var(--pad);width:min(280px,19.5vw)}#say h1{font:700 clamp(17px,1.38vw,22px)/1.3 Unbounded,sans-serif;letter-spacing:-.03em}#say .go{margin-top:20px}
+#clock{right:var(--pad);width:min(270px,20vw);text-align:right}#clock output{display:block;font:900 clamp(40px,4.2vw,64px)/1 Unbounded,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}#clock p{margin-top:8px;font-weight:600;min-height:3em}
+#clock input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:4px 0 -8px;background:linear-gradient(var(--ink),var(--ink)) 50%/100% 3px no-repeat;cursor:pointer}
+#clock input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}#clock input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+#dive{position:absolute;inset:0;width:100%;height:100%;z-index:4;display:none;pointer-events:none}.fly #dive{display:block}.fly #cv{visibility:hidden}header,.lo,#word,#him,#pins{transition:opacity .35s}.fly #areas,.fly #tip,.fly header,.fly .lo,.fly #word,.fly #him,.fly #pins{opacity:0;pointer-events:none}
+#place{position:fixed;inset:0;z-index:20;display:none;background:var(--pc,#1f4a85);color:#fff;opacity:0;transition:opacity .35s}#place.on{display:block}#place.in{opacity:1}
+#place video{position:absolute;right:0;top:0;height:100%;width:auto;max-width:100%;object-fit:cover}#place:not(.wide) video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}#place:not(.wide) .sh{display:none}#place.wide video{width:100%}
+#place .sh{position:absolute;inset:0;background:linear-gradient(90deg,var(--pc) 34%,transparent 78%)}
+#place .in{position:absolute;left:var(--pad);bottom:9vh;max-width:min(46vw,560px)}#place h2{font:900 clamp(34px,4.6vw,70px)/1 Unbounded,sans-serif;letter-spacing:-.045em;text-wrap:balance}#place p{margin-top:18px;font-size:19px;max-width:40ch}
+.row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:28px}.txt{background:none;border:0;font-weight:700;text-decoration:underline;text-underline-offset:6px;cursor:pointer;min-height:48px;padding:0}
+#place :focus-visible{outline-color:#fff}
+section{padding:clamp(70px,10vw,140px) var(--pad)}h2{font:900 clamp(34px,5vw,72px)/1.02 Unbounded,sans-serif;letter-spacing:-.045em;text-wrap:balance}
+#how{background:var(--sun)}#how ol{list-style:none;padding:0;margin-top:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px}#how li b{display:block;font:900 44px/1 Unbounded,sans-serif;letter-spacing:-.04em}#how h3{font-size:22px;margin-top:14px}#how li p{margin-top:6px;max-width:32ch}
+#films{background:#1f4a86;color:#fff;padding:0;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;min-height:86vh;overflow:hidden}#films div{padding-block:70px}#films p{margin-top:22px;font-size:20px;max-width:38ch}#films video{justify-self:end;height:86vh;aspect-ratio:9/16;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}#films a.txt{display:inline-flex;align-items:center}
+#talk{background:#14163f;color:#fff;position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden}#talk>div{position:relative;z-index:2;max-width:640px}#talk p{margin-top:22px;font-size:20px;max-width:40ch}#talk img.n{position:absolute;right:-6vw;bottom:-4vh;width:min(78vw,1200px)}
+#float{position:fixed;z-index:10;right:18px;bottom:18px;box-shadow:0 3px 16px rgb(10 8 40/.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}#float.on{opacity:1;visibility:visible}#float{background:#fff}
+footer{background:#14163f;color:#c9cbe8;padding:24px var(--pad);display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px}
+@media(max-width:820px){
+ header{padding:12px 18px}header nav{display:none}
+ #word{top:9.4svh;font-size:23.4vw}#him{top:12.5svh;height:62svh}
+ #city{bottom:auto;top:27.5svh;width:122vw}
+ #say{left:18px;right:18px;width:auto;bottom:18px}#say h1{font-size:20px}#say .go{width:100%;margin-top:12px}
+ #clock{left:18px;right:18px;width:auto;bottom:158px;text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}#clock output{font-size:38px}#clock p{margin:0;font-size:14px;line-height:1.3;min-height:0}#clock label{grid-column:1/-1}#clock input{height:40px;margin:0}
+ #areas{top:auto;bottom:236px;width:100%;justify-content:center}#areas button{font-size:15px;padding:0 12px}
+ #pins span{font-size:12px;padding:7px 9px}#pins i{height:16px}
+ #place video,#place:not(.wide) video{width:100%;-webkit-mask-image:none;mask-image:none}#place .sh,#place:not(.wide) .sh{display:block;background:linear-gradient(0deg,var(--pc) 26%,transparent 66%)}#place .in{right:18px;max-width:none;bottom:26px}#place p{margin-top:12px;font-size:17px}.row{margin-top:18px}
+ #how ol{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:36px}#films{grid-template-columns:minmax(0,1fr);padding-inline:0;gap:0}#films div{padding:64px 18px 30px}#films video{width:100%;height:auto;max-height:80vh;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}
+ #talk{min-height:88svh;align-items:flex-start}#talk img.n{width:150vw;right:-25vw;bottom:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <header><b>Nazar Koshliak</b><nav aria-label="Main"><a href="#how">How I work</a><a href="#films">Films</a><a href="#talk">Contact</a></nav><a class="go wa" href="#">WhatsApp</a></header>
+ <div id="areas" role="tablist" aria-label="Choose a model"></div>
+ <div id="word" aria-hidden="true">DUBAI</div>
+ <img id="him" src="img/him5.webp" width="940" height="1500" alt="Nazar Koshliak behind a model of Downtown Dubai" draggable="false">
+ <div id="city"><canvas id="cv" width="2400" height="1500" role="img" aria-label="Model of the district with its real buildings and roads"></canvas><div id="pins"></div></div>
+ <canvas id="dive"></canvas><div id="tip" role="status"></div>
+ <div class="lo" id="say"><h1>I help you choose a home by its light, its view and its street.</h1><a class="go wa" href="#">Message me on WhatsApp</a></div>
+ <div class="lo" id="clock"><output id="time">17:15</output><p id="line"></p><label><input id="day" type="range" min="0" max="24" step="0.05" value="17.25" aria-label="Hour of the day. Turn the city: one full turn is one day"></label></div>
+</div>
+<div id="place" role="dialog" aria-modal="true" aria-labelledby="pt"><video muted loop playsinline></video><div class="sh"></div><div class="in"><h2 id="pt"></h2><p></p><div class="row"><a class="go" href="#">Ask me about it</a><button class="txt" type="button">Back to the city</button></div></div></div>
+<main>
+<section id="how"><h2>From first call to keys</h2><ol>
+<li><b>1</b><h3>Call</h3><p>30 minutes about your goals, budget and timing.</p></li>
+<li><b>2</b><h3>Written brief</h3><p>Districts that fit, comparable sales and running costs.</p></li>
+<li><b>3</b><h3>Shortlist</h3><p>Three to five homes, with floor plans and which way they face.</p></li>
+<li><b>4</b><h3>Viewings</h3><p>Streets, lobbies and flats, at the hour that matters to you.</p></li>
+<li><b>5</b><h3>Offer and contract</h3><p>Price, payment plan and dates. We read every page.</p></li>
+<li><b>6</b><h3>Handover</h3><p>Snagging, keys, and a tenant if you need one.</p></li></ol></section>
+<section id="films"><div style="padding-left:var(--pad)"><h2>What is inside Burj Khalifa? 11 million views</h2><p>I film buildings and districts, so you know a place before the first viewing.</p><div class="row" style="padding:0"><a class="go" href="https://instagram.com/koshliakn">Watch on Instagram</a><a class="txt" href="https://www.youtube.com/@koshliakn">Long films on YouTube</a></div></div><video muted loop playsinline preload="none" poster="place/burj.jpg" src="place/burj.mp4"></video></section>
+<section id="talk"><img class="n" src="img/night.webp" alt="" loading="lazy"><div><h2>Which street is yours?</h2><p>Send me your budget and the hour you like to be at home. I will answer with three places.</p><div class="row"><a class="go wa" href="#">Message me on WhatsApp</a><span>+971 52 533 7580</span></div></div></section>
+</main>
+<a class="go wa" id="float" href="#">WhatsApp</a>
+<footer><span>RERA licence, BRN 83336</span><span>English, Russian, Ukrainian, Czech, German</span><span>Map data © OpenStreetMap contributors</span></footer>
+<script type="module">
+const $=q=>document.querySelector(q),wa=t=>'https://wa.me/971525337580?text='+encodeURIComponent(t);
+document.querySelectorAll('.wa').forEach(a=>a.href=wa("Hi Nazar, I came from your website. I'd like to talk about a property in Dubai."));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=innerWidth<=820,N=72,DIR=small?'fs/':'f/',cv=$('#cv'),cx=cv.getContext('2d');if(small){cv.width=1080;cv.height=675;}
+/* ---- colours of the page by the hour: sky, text, big word */
+const C=[[0,'#12143f','#ffffff','#ffc928'],[4.8,'#1b1a52','#ffffff','#ffc928'],[5.9,'#7a5695','#ffffff','#ffd9b0'],[6.9,'#f2ab8c','#2a1740','#fff1df'],[8.5,'#a3cfea','#12233f','#ffffff'],[12,'#97cbe9','#12233f','#ffffff'],[15.4,'#9ccbe2','#12233f','#ffffff'],[16.3,'#f3d08f','#2b1c3c','#ffffff'],[17,'#f5b476','#2a1740','#fff3d6'],[17.9,'#e8735a','#2a1033','#ffe2a8'],[18.7,'#5c3d86','#ffffff','#ffb45e'],[20,'#1c1e58','#ffffff','#ffc928'],[24,'#12143f','#ffffff','#ffc928']];
+const hex=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),mix=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()})`;};
+const LINES=[[0,'Night. Look which roads stay bright.'],[5.3,'Sunrise. Look which windows get the first light.'],[7.6,'Morning. Look which streets are busy already.'],[11,'Midday. Look which towers stand in the shade.'],[15,'Afternoon. The west windows get the sun now.'],[17,'Sunset. This is the hour people buy a view for.'],[18.2,'Evening. The fountain plays by Burj Khalifa.'],[23,'Night. Look which roads stay bright.']];
+/* ---- the models: hx = half width in metres, places in metres on the model */
+const AREAS={
+downtown:{t:'Downtown',w:'DUBAI',hx:1450,vs:1,p:[
+ {n:'Burj Khalifa',x:-200,y:-250,z:840,h:8.67,v:'burj',c:'#1d4680',t:'In one tower the same flat has a fountain view or a road view, so I start with the floor plan and a compass.'},
+ {n:'Dubai Mall',x:-600,y:10,z:60,h:17.33,v:'mall',c:'#4a3f35',t:'Homes around the mall trade a quiet street for a walk to everything. I show you which towers have the covered bridge.'},
+ {n:'Dubai Canal',x:760,y:890,z:10,h:16,v:'canal',c:'#1f4450',w:1,t:'First row on the water or second row behind it? I show you which towers stand on the promenade.'}]},
+marina:{t:'Marina',w:'MARINA',hx:1750,vs:1,p:[
+ {n:'Dubai Marina',x:380,y:290,z:10,h:16.67,t:'Three kilometres of water between the towers. Low floors get the boats, high floors get the sea.',c:'#174a5c'},
+ {n:'Address Beach Resort',x:1390,y:-20,z:305,h:15.67,v:'jbr',c:'#2b5f93',t:'Two towers joined at the top, on the sand of JBR. Ask me which side sees the Palm.'},
+ {n:'Ain Dubai',x:1156,y:-930,z:262,h:14.33,v:'ain',c:'#2a5f96',t:'The wheel stands on Bluewaters. The island is quiet at night and a footbridge away from the beach.'}]},
+abudhabi:{t:'Abu Dhabi',w:'ABU DHABI',hx:9500,vs:1.9,p:[]}};
+const dz=$('#dive'),dx=dz.getContext('2d'),stage=$('#stage'),city=$('#city'),root=stage.style,out=$('#time'),line=$('#line'),day=$('#day'),him=$('#him');
+/* the camera of the renders, so that names sit on the right roofs */
+let A=AREAS.downtown,TW={},FR={};fetch('data/towers.json').then(r=>r.json()).then(j=>{TW=j;}).catch(()=>{});
+const proj=(x,y,z,h)=>{const K=14.5/A.hx,X=x*K,Y=y*K,Z=z*K*A.vs,t=(48-h*15)*Math.PI/180,e=25*Math.PI/180,r=153,c=[r*Math.cos(e)*Math.cos(t),r*Math.cos(e)*Math.sin(t),r*Math.sin(e)];let f=[-c[0],-c[1],1.2-c[2]];const l=Math.hypot(...f);f=f.map(v=>v/l);const R=[f[1],-f[0]],rl=Math.hypot(...R);R[0]/=rl;R[1]/=rl;const U=[R[1]*f[2],-R[0]*f[2],R[0]*f[1]-R[1]*f[0]],d=[X-c[0],Y-c[1],Z-c[2]],D=d[0]*f[0]+d[1]*f[1]+d[2]*f[2],k=.5/Math.tan(8.5*Math.PI/180);return[.5+(d[0]*R[0]+d[1]*R[1])/D*k,.5-(d[0]*U[0]+d[1]*U[1]+d[2]*U[2])/D*k*1.6,D];};
+const pins=$('#pins');let PB=[];const setPins=()=>{pins.innerHTML=A.p.map(p=>`<button type="button"><span>${p.n}</span><i></i></button>`).join('');PB=[...pins.children];PB.forEach((b,i)=>b.onclick=()=>land(i));};
+/* ---- frames: coarse first, then all of them; only a few stay unpacked in memory */
+const store={},name=(k,i)=>`${DIR}${k}/${String(i).padStart(3,'0')}.webp`;let blob=[],bmp=new Map(),busy=new Set(),cur_='downtown';
+let hour=17.33,vel=0,auto=!calm,dragging=null,zoom=0,zx=.5,zy=.5,dirty=true,lock=false;
+const Q=N/24;
+function open_(k){cur_=k;A=AREAS[k];if(!store[k]){const st=store[k]={blob:new Array(N),order:[]},s0=Math.round(hour*Q)%N;st.order.push(s0);for(const g of[12,6,3,1])for(let j=0;j<N;j+=g){const i=(s0+j)%N;if(!st.order.includes(i))st.order.push(i);}
+  const have=FR[k]&&FR[k].f;if(have){st.order=st.order.filter(i=>have.includes(i));if(!st.order.length)st.order=[...have];}
+  const one=async i=>{if(st.blob[i])return;try{const r=await fetch(name(k,i));if(r.ok){st.blob[i]=await r.blob();if(cur_===k)dirty=true;}}catch(e){}};
+  st.first=one(st.order.shift());st.first.then(()=>Promise.all([0,1,2,3].map(async()=>{while(st.order.length){if(cur_!==k)await new Promise(r=>setTimeout(r,900));await one(st.order.shift());}})));}
+ blob=store[k].blob;for(const b of bmp.values())b.close();bmp=new Map();busy=new Set();last=null;setPins();return store[k].first;}
+const want=i=>{if(bmp.has(i)){const b=bmp.get(i);bmp.delete(i);bmp.set(i,b);return b;}if(blob[i]&&!busy.has(i)){const m=bmp,z=busy;z.add(i);createImageBitmap(blob[i]).then(b=>{if(m!==bmp){b.close();return;}m.set(i,b);z.delete(i);dirty=true;while(m.size>16){const[k,o]=m.entries().next().value;m.delete(k);o.close();}});}return null;};
+/* the sharpest picture of the very frame that stands still */
+let hd=null,hdT=0;function sharp(i){if(small||!(FR[cur_]&&FR[cur_].hd.includes(i))||hd&&hd.k===cur_&&hd.i===i)return;const k=cur_,q=hd={k,i,b:null};clearTimeout(hdT);hdT=setTimeout(async()=>{try{const r=await fetch(`hd/${k}/${String(i).padStart(3,'0')}.webp`);if(!r.ok||hd!==q)return;q.b=await createImageBitmap(await r.blob());dirty=true;}catch(e){}},220);}
+const him0=()=>document.querySelector('#him').decode().catch(()=>{});
+const near=f=>{for(let d=0;d<N/2;d++)for(const s of[1,-1]){const i=((Math.round(f)+d*s)%N+N)%N;if(blob[i]){const b=want(i);if(b)return[b,i];}}return null;};
+function trim(){const c=city.getBoundingClientRect(),b=him.getBoundingClientRect();him.style.clipPath=`inset(0 0 ${Math.max(0,b.bottom-(c.top+c.height*.56)).toFixed(0)}px 0)`;}addEventListener('resize',trim);him0().then(trim);
+function paint(){const f=((hour*Q)%N+N)%N,a=Math.floor(f),t=f-a,W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);const moving=Math.abs(vel)>.02||dragging||lock||auto;let X0=want(a),X1=want((a+1)%N),one=null;
+ const put=(img,al,s=1)=>{cx.globalAlpha=al;const w=W*s,h=H*s;cx.drawImage(img,(W-w)*zx,(H-h)*zy,w,h);};
+ const draw=(s,al)=>{if(X0&&X1&&moving&&t>.02){put(X0,al,s);put(X1,al*t,s);}else{const n_=Math.round(f)%N;if(!moving)sharp(n_);one=one||(!moving&&hd&&hd.b&&hd.k===cur_&&hd.i===n_?hd.b:null)||(t<.5?X0:X1)||(near(f)||[])[0]||last;if(one){last=one;put(one,al,s);}}};
+ if(zoom<=0)draw(1,1);else{const im=(t<.5?X0||X1:X1||X0)||last;if(im){const c=city.getBoundingClientRect(),o=stage.getBoundingClientRect(),q=small?1:1,w=dz.width=Math.round(o.width*q),h=dz.height=Math.round(o.height*q),X=(c.left-o.left+c.width*zx)*q,Y=(c.top-o.top+c.height*zy)*q,tx=X+(w/2-X)*Math.min(1,zoom*1.3),ty=Y+(h/2-Y)*Math.min(1,zoom*1.3),fly=(k,al)=>{dx.globalAlpha=al;const W2=c.width*q*k,H2=c.height*q*k;dx.drawImage(im,tx-W2*zx,ty-H2*zy,W2,H2);},s=1+zoom*zoom*9;fly(s,1);for(let k=1;k<9;k++)fly(s*(1+k*.03*zoom),.30*(1-k/10));dx.globalAlpha=1;}}cx.globalAlpha=1;
+ for(const k of[2,3,-1,-2,4])want(((a+k*(vel<0?-1:1))%N+N)%N);}
+let last=null,said='';
+function page(){const h=((hour%24)+24)%24;let i=0;while(i<C.length-2&&C[i+1][0]<=h)i++;const a=C[i],b=C[i+1],t=(h-a[0])/(b[0]-a[0]),q=t>.5?b:a;root.setProperty('--sky',mix(a[1],b[1],t));root.setProperty('--ink',mix(q[2],q[2],0));root.setProperty('--word',mix(a[3],b[3],t));
+ const night=Math.max(0,Math.min(1,h<6?1:h<7.5?(7.5-h)/1.5:h<17.6?0:(h-17.6)/1.6)),gold=Math.max(0,1-Math.abs(h-17.6)/1.5);him.style.filter=`brightness(${(1-.20*night).toFixed(3)}) saturate(${(1-.10*night+.12*gold).toFixed(3)}) sepia(${(.16*gold).toFixed(3)})`;
+ const m=Math.floor(h*12)*5;out.textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if(document.activeElement!==day||dragging||lock||auto)day.value=h;let L=LINES[0][1];for(const l of LINES)if(h>=l[0])L=l[1];if(L!==said){said=L;line.textContent=L;}
+ const w=city.clientWidth,hh=city.clientHeight,P=A.p.map(p=>proj(p.x,p.y,p.z,h));PB.forEach((e,k)=>{const[x,y,d]=P[k];e.style.transform=`translate(${(x*w).toFixed(1)}px,${(y*hh).toFixed(1)}px) translate(-50%,-100%)`;e.style.zIndex=Math.round(400-d);});}
+let t0=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-t0)/1000||.016);t0=t;
+ if(!dragging&&!lock){if(auto){hour+=dt*.22;dirty=true;}else if(Math.abs(vel)>.01){hour+=vel*dt;vel*=Math.exp(-dt*3.2);dirty=true;if(Math.abs(vel)<=.01)hour=Math.round(hour*Q)/Q;}}
+ if(dirty&&stage.getBoundingClientRect().bottom>0){dirty=false;paint();page();}}requestAnimationFrame(loop);addEventListener('resize',()=>dirty=true);
+/* ---- turning: a sweep across the whole screen is half a day */
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input')||lock)return;auto=false;vel=0;dragging={x:e.clientX,h:hour,t:e.timeStamp};stage.setPointerCapture(e.pointerId);stage.classList.add('drag');});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.abs(e.clientX-dragging.x)>2){moved=true;hide();}const k=(small?20:13)/innerWidth,n=dragging.h+(e.clientX-dragging.x)*k,dt=Math.max(1,e.timeStamp-dragging.t);vel=vel*.6+(n-hour)/dt*1000*.4;hour=n;dragging={x:e.clientX,h:n,t:e.timeStamp,m:moved};dirty=true;});
+const drop=()=>{if(!dragging)return;dragging=null;stage.classList.remove('drag');vel=Math.max(-14,Math.min(14,vel));if(calm)vel=0;dirty=true;};stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
+day.addEventListener('input',()=>{auto=false;vel=0;hour=+day.value;dirty=true;});
+/* ---- choosing a model */
+const tabs=$('#areas'),word=$('#word');tabs.innerHTML=Object.keys(AREAS).map(k=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k==='downtown'}">${AREAS[k].t}</button>`).join('');
+const fitWord=()=>{word.style.fontSize='';const m=innerWidth*(small?.97:.925),w=word.scrollWidth;if(w>m)word.style.fontSize=parseFloat(getComputedStyle(word).fontSize)*m/w+'px';};addEventListener('resize',fitWord);document.fonts.ready.then(fitWord);
+tabs.onclick=async e=>{const k=e.target.dataset.k;if(!k||k===cur_||lock)return;lock=true;auto=false;vel=0;hide();for(const b of tabs.children)b.setAttribute('aria-selected',b.dataset.k===k);stage.classList.add('swap');await new Promise(r=>setTimeout(r,calm?0:420));word.textContent=AREAS[k].w;fitWord();await Promise.race([open_(k),new Promise(r=>setTimeout(r,6000))]);dirty=true;await new Promise(r=>setTimeout(r,140));stage.classList.remove('swap');lock=false;auto=!calm;};
+/* ---- the name and height of the tower under the pointer */
+const tip=$('#tip'),hide=()=>tip.classList.remove('on');
+function find(e){if(lock||dragging&&dragging.m)return hide();const c=city.getBoundingClientRect(),o=stage.getBoundingClientRect(),x=(e.clientX-c.left)/c.width,y=(e.clientY-c.top)/c.height,h=((hour%24)+24)%24;let best=null,bd=1e9;for(const t of TW[cur_]||[]){const a=proj(t[1],t[2],0,h),b=proj(t[1],t[2],t[3],h),dx=b[0]-a[0],dy=(b[1]-a[1])/1.6,px=x-a[0],py=(y-a[1])/1.6,u=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1e-9))),d=Math.hypot(px-dx*u,py-dy*u);if(d<(small?.020:.0085)&&a[2]<bd){bd=a[2];best=[t,b];}}
+ if(!best)return hide();tip.innerHTML='';tip.append(best[0][0]);const s=document.createElement('small');s.textContent=best[0][3]+' m';tip.append(s);const X=c.left-o.left+best[1][0]*c.width,Y=c.top-o.top+best[1][1]*c.height,w=tip.offsetWidth;tip.style.transform=`translate(${Math.max(8,Math.min(o.width-w-8,X-w/2))}px,${Math.max(60,Y-62)}px)`;tip.classList.add('on');}
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button,a,input'))find(e);else if(e.pointerType==='mouse')hide();});
+stage.addEventListener('click',e=>{if(!e.target.closest('button,a,input')&&!moved)find(e);});
+let moved=false;stage.addEventListener('pointerdown',()=>{moved=false;});
+/* ---- flying down to a place and back */
+const box=$('#place'),film=box.querySelector('video');let cur=null,back=null;const run=(ms,f)=>new Promise(r=>{if(calm){f(1);dirty=true;return r();}const s=performance.now(),k=t=>{const p=Math.min(1,(t-s)/ms);f(p);dirty=true;p<1?requestAnimationFrame(k):r();};requestAnimationFrame(k);});const io=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+async function land(i){if(lock)return;const p=A.p[i];cur=p;back=PB[i];auto=false;vel=0;lock=true;film.style.display=p.v?'':'none';if(p.v){film.poster=`place/${p.v}.jpg`;film.src=`place/${p.v}.mp4`;}const a=((hour%24)+24)%24;let d=p.h-a;if(d>12)d-=24;if(d<-12)d+=24;await run(Math.min(1100,260+Math.abs(d)*110),t=>{hour=a+d*io(t);});
+ const q=proj(p.x,p.y,p.z*.4,p.h);zx=q[0];zy=q[1];box.style.setProperty('--pc',p.c);box.classList.toggle('wide',!!p.w);box.querySelector('h2').textContent=p.n;box.querySelector('p').textContent=p.t;box.querySelector('a.go').href=wa(`Hi Nazar, I came from your website. I'd like to ask about ${p.n}.`);
+ stage.classList.add('fly');await run(720,t=>{zoom=t*t;if(t>.55&&!box.classList.contains('on')){box.classList.add('on');requestAnimationFrame(()=>box.classList.add('in'));film.play().catch(()=>{});}});box.querySelector('a.go').focus({preventScroll:true});document.body.style.overflow='hidden';}
+async function rise(){if(!cur)return;cur=null;document.body.style.overflow='';box.classList.remove('in');await run(620,t=>{zoom=(1-t)*(1-t);});zoom=0;stage.classList.remove('fly');box.classList.remove('on');film.pause();lock=false;dirty=true;back&&back.focus({preventScroll:true});}
+box.querySelector('.txt').onclick=rise;addEventListener('keydown',e=>{if(e.key==='Escape')rise();});
+{const f=$('#float'),see=new Set([stage]),o=new IntersectionObserver(l=>{for(const e of l)e.isIntersecting?see.add(e.target):see.delete(e.target);f.classList.toggle('on',!see.size);},{threshold:.12});o.observe(stage);o.observe($('#talk'));}
+const fv=$('#films video');new IntersectionObserver(e=>e[0].isIntersecting&&!calm?fv.play().catch(()=>{}):fv.pause()).observe(fv);
+fetch('frames.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{FR=j;}).catch(()=>{}).then(()=>{for(const b of [...tabs.children])if(!FR[b.dataset.k]||FR[b.dataset.k].f.length<8)b.remove();if(tabs.children.length<2)tabs.style.display='none';open_('downtown');});
+</script>
+</body>
+</html>
