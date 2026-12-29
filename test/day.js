@@ -1,0 +1,7 @@
+/* experience: one day goes by while the numbers appear */
+(() => {
+  const s = window.Scrubs.find(x => x.el.dataset.mode === 'day'); if (!s) return; s.wrap = true; s.always = false; const S0 = +(s.el.dataset.start || 20); s.idx = function () { return (S0 / 24 + this.cur) * (this.n || 120); };
+  const C = [[0, '#12143f', '#ffffff'], [4.8, '#1b1a52', '#ffffff'], [5.9, '#7a5695', '#ffffff'], [6.9, '#f2ab8c', '#2a1740'], [8.5, '#a3cfea', '#12233f'], [12, '#97cbe9', '#12233f'], [15.4, '#9ccbe2', '#12233f'], [16.3, '#f3d08f', '#2b1c3c'], [17, '#f5b476', '#2a1740'], [17.9, '#e8735a', '#2a1033'], [18.7, '#5c3d86', '#ffffff'], [20, '#1c1e58', '#ffffff'], [24, '#12143f', '#ffffff']], hx = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), small = matchMedia('(max-width:820px),(max-width:1100px) and (orientation:portrait)').matches;
+  s.box = (cur, x, y, w, h) => { const W = s.W, H = s.H, ww = small ? W * 1.42 : Math.min(W * .84, H * 1.36), hh = ww / 1.6; return [W * (small ? .5 : .56) - ww / 2, H * (small ? .50 : .59) - hh / 2, ww, hh]; };
+  s.onstep = p => { const h = (S0 + p * 24) % 24; let i = 0; while (i < C.length - 2 && C[i + 1][0] <= h) i++; const a = C[i], b = C[i + 1], t = (h - a[0]) / (b[0] - a[0]), A = hx(a[1]), B = hx(b[1]), ink = (t > .5 ? b : a)[2]; s.el.style.setProperty('--bg', `rgb(${A.map((v, j) => Math.round(v + (B[j] - v) * t))})`); s.el.style.color = ink; s.el.style.setProperty('--nc', ink === '#ffffff' ? '#ffc928' : ink); document.documentElement.style.setProperty('--hi', ink); };
+})();

@@ -1,0 +1,3 @@
+/* guides: press a floor, the lift doors close and open on the next page */
+document.querySelectorAll('.lift a').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || matchMedia('(prefers-reduced-motion:reduce)').matches) return; e.preventDefault(); a.classList.add('press'); setTimeout(() => document.querySelector('.shut').classList.add('on'), 180); setTimeout(() => { location.href = a.href; }, 860); }));
+addEventListener('pageshow', () => { document.querySelector('.shut').classList.remove('on'); document.querySelectorAll('.press').forEach(a => a.classList.remove('press')); });
