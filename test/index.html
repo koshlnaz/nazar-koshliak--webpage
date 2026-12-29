@@ -5,56 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Nazar Koshliak, property broker in Dubai</title>
-<meta name="description" content="Turn a real model of Dubai through a full day, see what towers in Downtown sold for, count a mortgage and ask a licensed broker.">
+<meta name="description" content="Nazar Koshliak sells property in Dubai and makes films about how the city is built. Five languages.">
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1798559148">
+<link rel="stylesheet" href="site.css?v=1798560318">
 </head>
 <body>
 <header id="top"><a class="logo" href="#stage">Nazar Koshliak</a><div id="areas" role="tablist" aria-label="Choose a model"></div>
-<nav aria-label="Main"><a href="#prices" data-t="n.prices">Prices</a><a href="#services" data-i18n="nav.services">Services</a><a href="#about" data-i18n="nav.about">About</a><a href="#guides" data-i18n="nav.insights">Insights</a></nav>
+<nav aria-label="Main"><a href="#films" data-t="n.films">Films</a><a href="#about" data-i18n="nav.about">About</a><a href="/services" data-i18n="nav.services">Services</a><a href="#card-me" data-t="n.card">Contact</a></nav>
 <div class="lang"><button type="button" id="lb" aria-expanded="false" aria-controls="ll"><span class="lang-now">EN</span></button><div id="ll" hidden><button type="button" data-lang="en">English</button><button type="button" data-lang="ru">Русский</button><button type="button" data-lang="ua">Українська</button><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="cz">Čeština</button></div></div>
 <a class="go wa" href="https://wa.me/971525337580">WhatsApp</a><button type="button" id="mb" aria-expanded="false" aria-controls="menu" data-t="n.menu">Menu</button></header>
-<div id="menu" hidden><a href="#prices" data-t="n.prices">Prices</a><a href="/services" data-i18n="nav.services">Services</a><a href="#money" data-t="m.h">Mortgage</a><a href="/about" data-i18n="nav.about">About</a><a href="/experience" data-i18n="nav.experience">Experience</a><a href="/insights/" data-i18n="nav.insights">Insights</a><a href="/downtown-dubai/" data-t="pr.more">Downtown</a><a href="#brief" data-i18n="nav.contact">Contact</a></div>
+<div id="menu" hidden><a href="#films" data-t="n.films">Films</a><a href="#about" data-i18n="nav.about">About</a><a href="/services" data-i18n="nav.services">Services</a><a href="/experience" data-i18n="nav.experience">Experience</a><a href="/insights/" data-i18n="nav.insights">Insights</a><a href="/downtown-dubai/" data-t="n.downtown">Downtown Dubai</a><a href="#card-me" data-t="n.card">Contact</a></div>
 <div id="stage">
- <div id="word" aria-hidden="true">DUBAI</div>
+ <div id="word" aria-hidden="true">NAZAR</div>
  <img id="him" src="img/him5.webp" width="940" height="1500" alt="Nazar Koshliak behind a model of Downtown Dubai" draggable="false">
  <div id="city"><canvas id="cv" width="2400" height="1500" role="img" aria-label="Model of the district with its real buildings and roads"></canvas><div id="pins"></div></div>
- <canvas id="dive"></canvas><div id="tip" role="status"></div>
- <div class="lo" id="say"><h1 data-t="h1">I help you choose a home by its light, its view and its street.</h1><a class="go wa" href="https://wa.me/971525337580" data-t="cta">Message me on WhatsApp</a></div>
+ <canvas id="dive"></canvas>
+ <div class="lo" id="say"><h1 data-t="h1">I sell property in Dubai. Knowing this city is my job.</h1><a class="go wa" href="https://wa.me/971525337580" data-t="cta">Message me on WhatsApp</a></div>
  <div class="lo" id="clock"><output id="time">17:00</output><p id="line"></p><label><input id="day" type="range" min="0" max="24" step="0.05" value="17" aria-label="Hour of the day"></label><p class="hint" data-t="hint">Turn the city. One turn is one day.</p></div>
- <aside id="card" aria-live="polite" hidden></aside>
 </div>
 <div id="place" role="dialog" aria-modal="true" aria-labelledby="pt"><video muted loop playsinline></video><div class="sh"></div><div class="in"><h2 id="pt"></h2><p></p><div class="row"><a class="go" href="#" data-t="p.ask">Ask me about it</a><button class="txt" type="button" data-t="p.back">Back to the city</button></div></div></div>
 <main>
-<section id="prices"><div class="two"><h2 data-t="pr.h">What homes in Downtown really sold for</h2><div><p data-t="pr.p">Recorded sales, median price per square foot. Choose a tower and the model turns to it.</p><input id="find" type="search" autocomplete="off" data-ph="pr.find" placeholder="Find a tower" aria-label="Find a tower"></div></div>
-<ul id="towers"></ul><p id="zero" hidden data-t="pr.zero"></p><div class="row"><button type="button" class="go dark" id="all" data-t="pr.all">Show all</button><a class="txt" href="/downtown-dubai/" data-t="pr.more">Downtown page</a></div><p class="small" id="asof"></p></section>
-<section id="services"><div class="two"><h2 data-i18n="svc.head">Four mandates. One operator.</h2><p data-i18n="svc.lead"></p></div>
-<ol class="four"><li><h3 data-i18n="svc.1.eyebrow"></h3><p data-i18n="svc.1.body"></p></li><li><h3 data-i18n="svc.2.eyebrow"></h3><p data-i18n="svc.2.body"></p></li><li><h3 data-i18n="svc.3.eyebrow"></h3><p data-i18n="svc.3.body"></p></li><li><h3 data-i18n="svc.4.eyebrow"></h3><p data-i18n="svc.4.body"></p></li></ol><a class="txt" href="/services" data-i18n="nav.services">Services</a></section>
-<section id="money"><div class="calc"><div><h2 data-t="m.h">What will it cost per month?</h2><div class="seg" role="radiogroup"><label><input type="radio" name="who" value="0.6" checked><span data-t="m.non">Not a resident</span></label><label><input type="radio" name="who" value="0.8"><span data-t="m.res">UAE resident</span></label></div>
-<label class="r"><span data-t="m.price">Property price</span><output id="oP"></output><input id="iP" type="range" min="500000" max="20000000" step="50000" value="3000000"></label>
-<label class="r"><span data-t="m.down">Down payment</span><output id="oD"></output><input id="iD" type="range" min="20" max="90" step="1" value="40"></label>
-<label class="r"><span data-t="m.years">Loan term, years</span><output id="oY"></output><input id="iY" type="range" min="5" max="25" step="1" value="25"></label>
-<label class="r"><span data-t="m.rate">Interest rate</span><output id="oR"></output><input id="iR" type="range" min="3" max="7" step="0.05" value="4.25"></label></div>
-<div class="res"><p data-t="m.month">Monthly payment</p><output id="mM"></output><dl><dt data-t="m.loan">Loan</dt><dd id="mL"></dd><dt data-t="m.cash">Cash needed at the start</dt><dd id="mC"></dd></dl><a class="go" id="mS" href="#" data-t="m.send">Send me this calculation</a><p class="small" data-t="m.note"></p></div></div>
-<h2 class="mid" data-i18n="home.fin.head">Financing your property.</h2>
-<ol class="four"><li><h3 data-i18n="home.fin1.title"></h3><p data-i18n="home.fin1.body"></p><b data-i18n="home.fin1.meta"></b></li><li><h3 data-i18n="home.fin2.title"></h3><p data-i18n="home.fin2.body"></p><b data-i18n="home.fin2.meta"></b></li><li><h3 data-i18n="home.fin3.title"></h3><p data-i18n="home.fin3.body"></p><b data-i18n="home.fin3.meta"></b></li><li><h3 data-i18n="home.fin4.title"></h3><p data-i18n="home.fin4.body"></p><b data-i18n="home.fin4.meta"></b></li></ol></section>
-<section id="how"><div class="two"><h2 data-i18n="home.proc.head">The deal process.</h2><p data-i18n="home.proc.sub"></p></div><ol class="steps"></ol></section>
-<section id="films"><div><h2 data-t="v.h">What is inside Burj Khalifa? 11 million views</h2><p data-i18n="home.yt.sub"></p><div class="row"><a class="go" href="https://instagram.com/koshliakn" data-t="v.ig">Watch on Instagram</a><a class="txt" href="https://www.youtube.com/@koshliakn" data-t="v.yt">Long films on YouTube</a></div></div><video muted loop playsinline preload="none" poster="place/burj.jpg" src="place/burj.mp4"></video></section>
-<section id="about"><img src="img/him4.webp" width="748" height="1500" alt="Nazar Koshliak" loading="lazy"><div><h2>Nazar Koshliak</h2><p class="lead" data-i18n="home.bio.tagline"></p><p data-i18n="home.bio.p1"></p><p data-i18n="home.bio.p2"></p>
-<ol class="path"><li><h3>Kyiv</h3><b data-i18n="home.chap1.year"></b><p data-i18n="home.chap1.body"></p></li><li><h3>Prague</h3><b data-i18n="home.chap2.year"></b><p data-i18n="home.chap2.body"></p></li><li><h3>Munich</h3><b data-i18n="home.chap3.year"></b><p data-i18n="home.chap3.body"></p></li><li><h3>Dubai</h3><b data-i18n="home.chap4.year"></b><p data-i18n="home.chap4.body"></p></li></ol>
-<div class="row"><a class="txt" href="/about" data-i18n="nav.about">About</a><a class="txt" href="/experience" data-i18n="nav.experience">Experience</a><a class="txt" href="https://www.linkedin.com/in/nazarkoshliak/">LinkedIn</a></div></div></section>
-<section id="devs"><p data-i18n="home.devs.sub"></p><ul><li>Emaar</li><li>Meraas</li><li>Nakheel</li><li>Sobha</li><li>Select Group</li><li>Beyond</li><li>Ellington</li><li>Omniyat</li><li>H&amp;H</li></ul></section>
-<section id="guides"><h2 data-t="g.h">Read before you buy</h2><ul><li><a href="/best-off-plan-brokers-dubai/" data-t="g.1">How to choose an off-plan broker in Dubai</a></li><li><a href="/best-broker-meraas-off-plan-dubai/" data-t="g.2">Meraas: communities, launches, access</a></li><li><a href="/downtown-dubai/" data-t="g.3">Downtown Dubai, tower by tower</a></li><li><a href="/why-dubai/" data-t="g.4">Why Dubai</a></li></ul></section>
-<section id="brief"><img class="n" src="img/night.webp" alt="" loading="lazy"><form><h2 data-i18n="ctc.head">Let's talk about your next move.</h2><p data-i18n="ctc.lead"></p>
-<fieldset><legend data-i18n="ctc.form.looking"></legend><div class="chips" data-n="looking" data-m="checkbox" data-k="ctc.form.chip1 ctc.form.chip2 ctc.form.chip3 ctc.form.chip4 ctc.form.chip5 ctc.form.chip6"></div></fieldset>
-<fieldset><legend data-i18n="ctc.form.ticket"></legend><div class="chips" data-n="ticket" data-m="radio" data-k="ctc.form.t1 ctc.form.t2 ctc.form.t3 ctc.form.t4 ctc.form.t5"></div></fieldset>
-<fieldset><legend data-i18n="ctc.form.horizon"></legend><div class="chips" data-n="horizon" data-m="radio" data-k="ctc.form.h1 ctc.form.h2 ctc.form.h3 ctc.form.h4"></div></fieldset>
-<div class="pair"><label><span data-i18n="ctc.form.name"></span><input id="fN" autocomplete="name" data-i18n-placeholder="ctc.form.name_ph"></label><label><span data-i18n="ctc.form.notes"></span><input id="fT"></label></div>
-<div class="row"><button class="go" type="submit" data-t="b.send">Send in WhatsApp</button><a href="tel:+971525337580">+971 52 533 7580</a><a href="mailto:nazar@nazar-koshliak.com">nazar@nazar-koshliak.com</a></div><p class="small" data-t="b.note"></p></form></section>
+<section id="films"><div class="num"><p class="huge" data-t="v.n">25,000,000+</p><h2 data-t="v.h">views of my videos about Dubai</h2><p data-t="v.p"></p></div>
+<div class="reel" tabindex="0" aria-label="Films"></div>
+<div class="row"><a class="go" href="https://instagram.com/koshliakn" data-t="v.ig">Instagram</a><a class="txt" href="https://www.youtube.com/@koshliakn" data-t="v.yt">YouTube</a></div></section>
+<section id="hello"><p lang="en">This is Dubai.</p><p lang="ru">Это Дубай.</p><p lang="uk">Це Дубай.</p><p lang="de">Das ist Dubai.</p><p lang="cs">Tohle je Dubaj.</p><h2 data-t="l.p">Five languages. You speak to me, not to an interpreter.</h2></section>
+<section id="about"><img src="img/him4.webp" width="748" height="1500" alt="Nazar Koshliak" loading="lazy"><div><h2 data-t="a.h">Tell me your plan first.</h2><p class="lead" data-t="a.p1"></p><p class="lead" data-t="a.p2"></p><p class="dev"><span data-t="a.d">I work with</span> Emaar, Meraas, Nakheel, Sobha, Select Group, Beyond, Ellington, Omniyat, H&amp;H</p></div></section>
+<section id="card-me"><img class="n" src="img/night.webp" alt="" loading="lazy"><div><h2 data-t="c.h">Save my number</h2><p data-t="c.p"></p><p class="tel"><a href="tel:+971525337580">+971 52 533 7580</a></p><div class="row"><a class="go" href="nazar.vcf" download="Nazar Koshliak.vcf" data-t="c.save">Save contact</a><a class="txt wa" href="https://wa.me/971525337580">WhatsApp</a><a class="txt" href="mailto:nazar@nazar-koshliak.com">nazar@nazar-koshliak.com</a></div></div></section>
 </main>
 <footer><p data-i18n="foot.tagline"></p><nav aria-label="Footer"><a href="/about" data-i18n="nav.about">About</a><a href="/services" data-i18n="nav.services">Services</a><a href="/experience" data-i18n="nav.experience">Experience</a><a href="/insights/" data-i18n="nav.insights">Insights</a><a href="/contact" data-i18n="nav.contact">Contact</a><a href="https://instagram.com/koshliakn">Instagram</a><a href="https://www.youtube.com/@koshliakn">YouTube</a><a href="https://www.linkedin.com/in/nazarkoshliak/">LinkedIn</a><a href="https://t.me/nazardxb">Telegram</a><a href="/privacy/" data-t="f.priv">Privacy</a></nav><p>RERA, BRN 83336. <span data-t="f.map"></span></p></footer>
-<script src="/assets/translations.js?v=10"></script><script src="i18n.js?v=1798559148"></script><script src="page.js?v=1798559148"></script><script type="module" src="stage.js?v=1798559148"></script>
+<script src="/assets/translations.js?v=10"></script><script src="i18n.js?v=1798560318"></script><script src="page.js?v=1798560318"></script><script type="module" src="stage.js?v=1798560318"></script>
 </body>
 </html>
