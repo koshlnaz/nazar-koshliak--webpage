@@ -139,19 +139,19 @@
         <span data-i18n="ctc.form.accepting" style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-deep);">Currently accepting new clients</span>
       </div>
     </div>
-    <form class="reveal reveal-d1" onsubmit="event.preventDefault(); document.getElementById('form-success').style.display='block'; this.style.display='none';" style="display:flex; flex-direction: column; gap: 28px;">
+    <form id="brief-form" class="reveal reveal-d1" style="display:flex; flex-direction: column; gap: 28px;">
       <div class="form-row">
         <label data-i18n="ctc.form.name">Your name</label>
-        <input type="text" required placeholder="Full name" data-i18n-placeholder="ctc.form.name_ph" />
+        <input type="text" name="name" autocomplete="name" required placeholder="Full name" data-i18n-placeholder="ctc.form.name_ph" />
       </div>
       <div class="form-grid">
         <div class="form-row">
           <label data-i18n="ctc.form.email">Email</label>
-          <input type="email" required placeholder="you@domain.com" data-i18n-placeholder="ctc.form.email_ph" />
+          <input type="email" name="email" autocomplete="email" required placeholder="you@domain.com" data-i18n-placeholder="ctc.form.email_ph" />
         </div>
         <div class="form-row">
           <label data-i18n="ctc.form.phone">Phone / WhatsApp</label>
-          <input type="tel" placeholder="+971 …" data-i18n-placeholder="ctc.form.phone_ph" />
+          <input type="tel" name="phone" autocomplete="tel" placeholder="+971 …" data-i18n-placeholder="ctc.form.phone_ph" />
         </div>
       </div>
       <div class="form-row">
@@ -190,13 +190,15 @@
         <label data-i18n="ctc.form.notes">Anything else?</label>
         <textarea rows="4" placeholder="Background, current portfolio, specific projects you're thinking about…" data-i18n-placeholder="ctc.form.notes_ph"></textarea>
       </div>
-      <button type="submit" class="btn btn-outline-dark" style="background: var(--green-deep); color: var(--bone); align-self: flex-start; margin-top: 8px;"><span data-i18n="ctc.form.submit">Send brief</span> <span class="arrow">→</span></button>
+      <button type="submit" class="btn btn-outline-dark" style="background: var(--green-deep); color: var(--bone); align-self: flex-start; margin-top: 8px;"><span data-brief="btn">Send in WhatsApp</span> <span class="arrow">→</span></button>
       <p data-i18n="ctc.form.privacy" style="font-size: 12px; color: var(--ink-soft); letter-spacing: 0.04em;">Your information is held in confidence and never shared with third parties.</p>
     </form>
-    <div id="form-success" style="display:none; grid-column: 2 / 3; padding: 64px; border: 1px solid var(--brass); background: var(--bone-warm); text-align: center;">
-      <div data-i18n="ctc.success.title" style="font-family: var(--serif); font-size: 48px; color: var(--brass); font-style: italic; margin-bottom: 16px;">Thank you</div>
-      <p data-i18n="ctc.success.body" style="font-family: var(--serif); font-size: 22px; color: var(--green-deep); margin-bottom: 24px;">Brief received. I'll be in touch within 24 hours.</p>
-      <p style="font-size: 14px; color: var(--ink-soft);"><span data-i18n="ctc.success.urgent">For anything urgent, WhatsApp is fastest:</span> <a href="https://wa.me/971525337580?text=Hi%20Nazar%2C%20I%20came%20from%20your%20website.%20I'd%20like%20to%20talk%20about%20a%20property%20in%20Dubai." style="color: var(--brass-dark); border-bottom: 1px solid;">+971 52 533 7580</a></p>
+    <div id="form-success" tabindex="-1" style="display:none; grid-column: -2 / -1; padding: clamp(28px, 5vw, 64px); border: 1px solid var(--brass); background: var(--bone-warm); text-align: center; outline: none;">
+      <div data-brief="title" style="font-family: var(--serif); font-size: clamp(32px, 5vw, 48px); line-height: 1.1; color: var(--brass); font-style: italic; margin-bottom: 16px;">One last step</div>
+      <p data-brief="body" style="font-family: var(--serif); font-size: 22px; color: var(--green-deep); margin-bottom: 28px;">WhatsApp has opened with your answers already written. Press send there and I will get your brief.</p>
+      <p style="margin-bottom: 24px;"><a id="brief-wa" class="btn btn-outline-dark" style="background: var(--green-deep); color: var(--bone);" href="https://wa.me/971525337580" target="_blank" rel="noopener"><span data-brief="again">Open WhatsApp</span></a></p>
+      <p style="font-size: 16px; color: var(--ink-soft);"><span data-brief="mail">No WhatsApp? Send the same brief by email:</span> <a id="brief-mail" href="mailto:nazar@nazar-koshliak.com" style="color: var(--brass-dark); border-bottom: 1px solid;">nazar@nazar-koshliak.com</a></p>
+      <p style="margin-top: 20px;"><button type="button" id="brief-edit" data-brief="edit" style="background: none; border: 0; border-bottom: 1px solid; padding: 10px 0; font: inherit; font-size: 16px; color: var(--green-deep); cursor: pointer;">Change my answers</button></p>
     </div>
   </div>
 </section>
@@ -288,5 +290,48 @@
 
 <script src="assets/site.js?v=2"></script>
 <script src="assets/translations.js?v=10"></script>
+<script>
+/* The brief goes to WhatsApp with the answers already written. The page itself stores and sends nothing. */
+(function () {
+  var W = {
+    en: { btn: 'Send in WhatsApp', title: 'One last step', body: 'WhatsApp has opened with your answers already written. Press send there and I will get your brief.', again: 'Open WhatsApp', mail: 'No WhatsApp? Send the same brief by email:', edit: 'Change my answers' },
+    ru: { btn: 'Отправить в WhatsApp', title: 'Остался один шаг', body: 'WhatsApp открылся с вашими ответами. Нажмите там «Отправить», и я получу заявку.', again: 'Открыть WhatsApp', mail: 'Нет WhatsApp? Отправьте то же самое по почте:', edit: 'Изменить ответы' },
+    ua: { btn: 'Надіслати у WhatsApp', title: 'Залишився один крок', body: 'WhatsApp відкрився з вашими відповідями. Натисніть там «Надіслати», і я отримаю заявку.', again: 'Відкрити WhatsApp', mail: 'Немає WhatsApp? Надішліть те саме поштою:', edit: 'Змінити відповіді' },
+    de: { btn: 'Per WhatsApp senden', title: 'Nur noch ein Schritt', body: 'WhatsApp hat sich mit Ihren Antworten geöffnet. Tippen Sie dort auf Senden, dann erhalte ich Ihre Anfrage.', again: 'WhatsApp öffnen', mail: 'Kein WhatsApp? Senden Sie dieselbe Anfrage per E-Mail:', edit: 'Antworten ändern' },
+    cz: { btn: 'Odeslat přes WhatsApp', title: 'Zbývá poslední krok', body: 'WhatsApp se otevřel s vašimi odpověďmi. Stiskněte tam Odeslat a poptávka mi dorazí.', again: 'Otevřít WhatsApp', mail: 'Nemáte WhatsApp? Pošlete totéž e-mailem:', edit: 'Upravit odpovědi' }
+  };
+  var form = document.getElementById('brief-form'), done = document.getElementById('form-success');
+  var lang = function () { var l = document.documentElement.lang; l = l === 'uk' ? 'ua' : l === 'cs' ? 'cz' : l; return W[l] ? l : 'en'; };
+  var words = function () { var d = W[lang()]; document.querySelectorAll('[data-brief]').forEach(function (e) { e.textContent = d[e.dataset.brief]; }); };
+  words();
+  new MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  // answers are written in English, so that the brief reads the same whatever language the page is in
+  var en = function (el) { var k = el.dataset.i18n; return (typeof I18N !== 'undefined' && I18N.en[k]) || el.textContent.trim(); };
+  var brief = function () {
+    var f = form.elements, L = ['Hi Nazar, here is my brief from your website.', ''];
+    var add = function (k, v) { if (v) L.push(k + ': ' + v); };
+    var sel = form.querySelectorAll('select'), pick = function (s) { return en(s.options[s.selectedIndex]); };
+    add('Name', f.name.value.trim());
+    add('Email', f.email.value.trim());
+    add('Phone', f.phone.value.trim());
+    add('Looking for', Array.from(form.querySelectorAll('.chip input:checked')).map(function (c) { return en(c.nextElementSibling); }).join(', '));
+    add('Budget', pick(sel[0]));
+    add('Horizon', pick(sel[1]));
+    add('Notes', form.querySelector('textarea').value.trim());
+    add('Language', lang().toUpperCase());
+    return L.join('\n');
+  };
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = brief(), url = 'https://wa.me/971525337580?text=' + encodeURIComponent(text);
+    document.getElementById('brief-wa').href = url;
+    document.getElementById('brief-mail').href = 'mailto:nazar@nazar-koshliak.com?subject=' + encodeURIComponent('Brief from the website') + '&body=' + encodeURIComponent(text);
+    form.style.display = 'none'; done.style.display = 'block'; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+    var w = window.open(url, '_blank'); if (w) w.opener = null; else location.href = url;
+  });
+  document.getElementById('brief-edit').addEventListener('click', function () { done.style.display = 'none'; form.style.display = 'flex'; form.scrollIntoView({ block: 'start' }); });
+})();
+</script>
 </body>
 </html>
