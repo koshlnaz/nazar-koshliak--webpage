@@ -6,13 +6,15 @@
   const pins = el.querySelector('.rooms'), btn = [...pins.children], back = el.querySelector('.up'), hint = el.querySelector('.drag'); let M = null, seq = {}, fly = null;
   fetch(R + 'seq/rooms.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { M = j; }).catch(() => { });
   const place = () => { if (!M || !s.fit) return; const [x, y, w, h] = s.fit, k = s.W / innerWidth; (small ? M.m : M.d).forEach((p, i) => { btn[i].style.left = ((x + p[0] * w) / k).toFixed(1) + 'px'; btn[i].style.top = ((y + p[1] * h) / k).toFixed(1) + 'px'; }); };
-  const load = k => seq[k] || (seq[k] = Promise.all([...Array(27).keys()].map(i => fetch(`${R}seq/r${k}/${small ? 'm' : 'd'}/${String(i).padStart(3, '0')}.webp?v=${M.v}`).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(createImageBitmap)))); let warmed = false; const warm = () => { if (warmed || !M) return; warmed = true; M.r.reduce((p, k) => p.then(() => load(k)).catch(() => { }), Promise.resolve()); };
+  /* the ways into the rooms: one small clip each, unpacked picture by picture while it plays, nothing waits in the memory */
+  const load = k => seq[k] || (seq[k] = (async () => { if (!window.Clip) throw 0; const c = new window.Clip(`${R}seq/way${k}${small ? 'm' : 'd'}-${M.v}`, (im, i) => { if (fly && fly.k === k) s.paint(im); }); await c.head(); await c.load(); return c; })().catch(e => { seq[k] = null; throw e; }));
+  let warmed = false; const warm = () => { if (warmed || !M || !window.Clip) return; warmed = true; M.r.reduce((p, k) => p.then(() => load(k)).catch(() => { }), Promise.resolve()); };
   const scrollFor = c => el.getBoundingClientRect().top + scrollY + c * (el.offsetHeight - innerHeight), jump = c => { scrollTo({ top: Math.round(scrollFor(c)), behavior: 'instant' }); s.snap(); };
   async function go(k, dir) {
     if (fly) return; close(); const end = () => { fly = null; s.hold = false; el.classList.remove('flying'); s.drawn = -1; }; fly = { k }; s.hold = true; el.classList.add('flying'); let L = null; try { L = calm ? null : await Promise.race([load(k), new Promise(r => setTimeout(() => r(null), 2500))]); } catch (e) { }
     if (!L) { end(); jump(dir > 0 ? at(M.wi[k - 1]) : 0); return; }
-    const t0 = performance.now(), D = dir > 0 ? 1250 : 950; let last = -1; if (dir < 0) jump(0), s.hold = true; await new Promise(r => { const f = t => { const u = cl((t - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, i = Math.round((dir > 0 ? e : 1 - e) * 26); if (i !== last) { last = i; s.paint(L[i]); } u < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
-    if (dir > 0) jump(at(M.wi[k - 1])); end();
+    const t0 = performance.now(), D = dir > 0 ? 1250 : 950; let last = -1; if (dir < 0) jump(0), s.hold = true; await new Promise(r => { const f = t => { const u = cl((t - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, i = Math.round((dir > 0 ? e : 1 - e) * 26); if (i !== last) { last = i; const n = L.near(i); if (n !== L.cur) L.show(n); } u < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+    if (dir > 0) jump(at(M.wi[k - 1])); await new Promise(r => setTimeout(r, 60)); end(); L.sleep();
   }
   btn.forEach((b, i) => b.onclick = () => go(i + 1, 1)); back.onclick = () => go(near()[0] + 1, -1);
   const near = () => { const f = s.idx() - 36; let b = 0; M && M.wi.forEach((w, i) => { if (Math.abs(w - f) < Math.abs(M.wi[b] - f)) b = i; }); return [b, M ? Math.abs(M.wi[b] - f) : 99]; };

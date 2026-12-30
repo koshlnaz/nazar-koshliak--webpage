@@ -9,7 +9,7 @@
   const GRAIN = small ? null : (() => { const g = document.createElement('canvas'); g.width = g.height = 256; const q = g.getContext('2d'); if (!q) return null; const d = q.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() + Math.random() - 1; d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 0 ? 255 : 0; d.data[i + 3] = Math.round(Math.abs(v) * 7); } q.putImageData(d, 0, 0); return g; })();
 
   /* phones: the pictures travel as one video file in which every picture stands alone. The video chip unpacks them, the page itself stays free */
-  const VID = small && typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function';
+  const DEC = typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function', VID = small && DEC;
   class Clip {
     constructor(url, paint) { this.url = url; this.paint = paint; this.got = 0; this.cur = -1; this.next = -1; this.busy = 0; this.bad = 0; }
     async load() {
@@ -21,7 +21,7 @@
     show(k) { if (k < 0) return; if (this.bad > 4) { if (this.fail) this.fail(); return; } if (this.busy) { this.next = k; return; } try { if (!this.dec || this.dec.state === 'closed') this.open(); this.busy = k + 1; const [o, l] = this.j.f[k]; this.dec.decode(new EncodedVideoChunk({ type: 'key', timestamp: k * 1000, data: this.buf.subarray(o, o + l) })); const d = this.dec; this.tm = setTimeout(() => { if (d.state === 'configured') d.flush().catch(() => { }); }, 30); } catch (e) { this.dec = null; this.busy = 0; this.bad++; } }
     sleep() { this.cur = -1; this.next = -1; if (this.dec && !this.busy) { try { this.dec.close(); } catch (e) { } this.dec = null; } }
   }
-  window.Clip = VID ? Clip : null;
+  window.Clip = DEC ? Clip : null;
 
   class Scrub {
     constructor(el) {
