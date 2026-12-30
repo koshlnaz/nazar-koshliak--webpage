@@ -17,5 +17,5 @@
     const z = cl((p - .955) / .04); if (z > 0) { c.fillStyle = '#ffc928'; c.beginPath(); c.arc(X(S[3][0]), Y(S[3][1]), ez(z) * Math.hypot(W, H), 0, 7); c.fill(); }
   }
   fetch(R + 'route.json').then(r => r.json()).then(j => { G = j; size(); }); addEventListener('resize', size);
-  addEventListener('DOMContentLoaded', () => { }); const hook = () => { const s = (window.Scrubs || []).find(x => x.el === el); if (!s) return setTimeout(hook, 30); s.size = () => { }; s.onstep = p => { if (Math.abs(p - P) > 1e-5) draw(p); document.documentElement.style.setProperty('--hi', p > .975 ? '#171433' : '#fff'); }; size(); }; hook();
+  addEventListener('DOMContentLoaded', () => { }); const hook = () => { const s = (window.Scrubs || []).find(x => x.el === el); if (!s) return setTimeout(hook, 30); s.size = () => { }; s.onstep = p => { if (Math.abs(p - P) > 1e-5) draw(p); el.style.setProperty('--hi', p > .975 ? '#171433' : '#fff'); }; size(); }; hook();
 })();
