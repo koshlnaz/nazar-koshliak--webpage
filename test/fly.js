@@ -23,7 +23,7 @@
       const one = async i => { try { const r = await fetch(this.dir + String(i).padStart(3, '0') + '.webp?v=' + (j.v || 0)); if (r.ok) { this.blob[i] = await r.blob(); this.drawn = -1; } } catch (e) { } };
       await one(order.shift()); await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (order.length) await one(order.shift()); }));
     }
-    idx() { return (this.a + (this.z - this.a) * this.cur) * ((this.n || 2) - 1); }
+    idx() { return (this.a + (this.z - this.a) * (this.warp ? this.warp(this.cur) : this.cur)) * ((this.n || 2) - 1); }
     get(i) {
       if (this.bmp.has(i)) { const b = this.bmp.get(i); this.bmp.delete(i); this.bmp.set(i, b); return b; }
       if (this.blob[i] && !this.busy.has(i)) { this.busy.add(i); createImageBitmap(this.blob[i]).then(b => { this.bmp.set(i, b); this.busy.delete(i); this.drawn = -1; while (this.bmp.size > 18) { const [k, o] = this.bmp.entries().next().value; this.bmp.delete(k); o.close(); } }).catch(() => this.busy.delete(i)); }
