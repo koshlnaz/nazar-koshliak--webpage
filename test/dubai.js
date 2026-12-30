@@ -1,13 +1,13 @@
 /* behind the window: all of Dubai, every area where a foreigner can buy, with its real border */
 (() => {
-  const el = document.getElementById('dubai'); if (!el) return; const cv = el.querySelector('canvas'), pin = el.querySelector('.pin'), c = cv.getContext('2d'), R = document.documentElement.dataset.root || '', $ = q => el.querySelector(q), small = matchMedia('(max-width:820px),(max-width:1100px) and (orientation:portrait)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const el = document.getElementById('dubai'); if (!el) return; let c; const cv = el.querySelector('canvas'), pin = el.querySelector('.pin'), $c = cv.getContext('2d'), R = document.documentElement.dataset.root || '', $ = q => el.querySelector(q), small = matchMedia('(max-width:820px),(max-width:1100px) and (orientation:portrait)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches; c = $c;
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ez = t => t * t * (3 - 2 * t), out = t => 1 - Math.pow(1 - t, 3), hx = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const FI = (small ? 52 : -37) * Math.PI / 180, CO = Math.cos(FI), SI = Math.sin(FI), rot = (x, y) => [x * CO - y * SI, x * SI + y * CO], DIM = hx('#41469f'), OFF = hx('#ffc928'), RDY = hx('#74cbff'), BOTH = hx('#fff3d6'), HOME = [2300, 10100];
   let G = null, W = 1, H = 1, q = 1, mode = '', user = false, hover = null, sel = null, tw = null, dirty = true, busy = 0, cam = null, to = null, fit = null, pLast = 0, rect = null, wide = 1;
   const want = a => mode === 'off' ? a.o ? OFF : DIM : mode === 'rdy' ? a.r ? RDY : DIM : mode === 'all' ? a.o && a.r ? BOTH : a.o ? OFF : RDY : DIM;
-  function set(m) { if (m === mode || !G) return; mode = m; const t = performance.now(); for (const a of G.areas) { a.a = a.col.slice(); a.b = want(a); a.t = calm ? 0 : t + a.far * 620; } busy = t + 1100; for (const b of el.querySelectorAll('.chips button')) b.setAttribute('aria-pressed', b.dataset.m === m); dirty = true; }
+  function set(m) { if (m === mode || !G) return; mode = m; const t = performance.now(); for (const a of G.areas) { a.a = a.col.slice(); a.b = want(a); a.t = calm || small ? 0 : t + a.far * 620; } busy = t + 1100; for (const b of el.querySelectorAll('.chips button')) b.setAttribute('aria-pressed', b.dataset.m === m); dirty = true; }
   function size() {
-    q = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(innerWidth * q); H = cv.height = Math.round(cv.clientHeight * q) || Math.round(innerHeight * q); if (!G) return;
+    q = Math.min(devicePixelRatio || 1, 2); W = Math.round(innerWidth * q); H = Math.round(pin.clientHeight * q) || Math.round(innerHeight * q); if (!small) { cv.width = W; cv.height = H; } if (!G) return;
     const r = small ? [.035, .25, .965, .85] : [innerWidth < 1300 ? .255 : .225, .095, .985, .975], b = G.box, x0 = W * r[0], x1 = W * r[2], y0 = H * r[1], y1 = H * r[3], k = Math.min((x1 - x0) / (b[2] - b[0]), (y1 - y0) / (b[3] - b[1])); fit = { x: (b[0] + b[2]) / 2 - ((x0 + x1) / 2 - W / 2) / k, y: (b[1] + b[3]) / 2 + ((y0 + y1) / 2 - H / 2) / k, k }; if (!sel) cam = null; dirty = true;
   }
   /* the camera: from Downtown out to the whole city; a tap flies to one area */
@@ -15,16 +15,27 @@
   function view() { if (tw) { const t = cl((performance.now() - tw.s) / tw.d); cam = lerp(tw.a, tw.b || base(), ez(t)); dirty = true; if (t >= 1) { const b = tw.b; tw = null; if (!b) cam = null; } } return cam || base(); }
   const base = () => { const a = start(), t = ez(cl(wide)); const z = lerp(a, fit, t); z.x = fit.x + (a.x - fit.x) * (1 - t) * a.k / z.k * (1); z.y = fit.y + (a.y - fit.y) * (1 - t) * a.k / z.k; return z; };
   const fly = b => { tw = { a: view(), b, s: performance.now(), d: calm ? 1 : 720 }; dirty = true; };
-  function draw() {
-    if (!G || !fit) return; const v = view(), k = v.k, now = performance.now(), T = [k * CO, -k * SI, -k * SI, -k * CO, W / 2 - v.x * k, H / 2 + v.y * k], P = (x, y) => [T[0] * x + T[2] * y + T[4], T[1] * x + T[3] * y + T[5]]; G.T = T; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0f1138'; c.fillRect(0, 0, W, H); c.setTransform(...T);
+  /* LITE: a phone never redraws the map while it moves. Two sheets: the old one and the new one, moved and faded by the graphics chip */
+  const LITE = small; let sheets = null, top = 0, sheetT = 0;
+  function sheet(v) { const i = top ^ 1, o = sheets[i]; if (o.cv.width !== W || o.cv.height !== H) { o.cv.width = W; o.cv.height = H; } const keep = c; c = o.c; paintMap(v, true); c = keep; o.v = v; o.cv.style.zIndex = 2; sheets[top].cv.style.zIndex = 1; o.cv.style.transition = 'none'; o.cv.style.opacity = 0; pose(o, view()); o.cv.offsetWidth; o.cv.style.transition = 'opacity .38s linear'; o.cv.style.opacity = 1; top = i; sheetT = performance.now(); }
+  function pose(o, v) { if (!o.v) return; const z = v.k / o.v.k, x = (o.v.x - v.x) * v.k / q, y = -(o.v.y - v.y) * v.k / q; o.cv.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${z.toFixed(4)})`; }
+  let want_ = '', restT = 0;
+  function lite() {
+    if (!G || !fit) return; if (!sheets) { const b = cv.cloneNode(); cv.after(b); b.removeAttribute('role'); b.setAttribute('aria-hidden', 'true'); sheets = [cv, b].map(e => ({ cv: e, c: e.getContext('2d'), v: null })); for (const o of sheets) o.cv.style.cssText = 'transform-origin:50% 50%;will-change:transform,opacity'; b.style.pointerEvents = 'none'; }
+    const v = view(), moving = !!tw || wide > 0 && wide < 1, goal = tw ? tw.b || fit : cam || (wide > .02 ? fit : start()), key = mode + '|' + (sel ? sel.n : '') + '|' + [goal.x, goal.y, goal.k].map(n => n.toPrecision(5)) + '|' + W + 'x' + H; if (key !== want_ && performance.now() - sheetT > 120) { want_ = key; for (const a of G.areas) if (a.b) { a.col = a.b; a.b = null; } sheet(goal); }
+    for (const o of sheets) pose(o, v); const k = v.k; G.T = [k * CO, -k * SI, -k * SI, -k * CO, W / 2 - v.x * k, H / 2 + v.y * k]; if (moving || key !== want_) dirty = true;
+  }
+  function draw() { if (LITE) return lite(); paintMap(view(), false); }
+  function paintMap(v, still) {
+    if (!G || !fit) return; const k = v.k, now = still ? 1e12 : performance.now(), T = [k * CO, -k * SI, -k * SI, -k * CO, W / 2 - v.x * k, H / 2 + v.y * k], P = (x, y) => [T[0] * x + T[2] * y + T[4], T[1] * x + T[3] * y + T[5]]; G.T = T; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0f1138'; c.fillRect(0, 0, W, H); c.setTransform(...T);
     c.fillStyle = '#262a75'; c.fill(G.land); c.fillStyle = '#0f1138'; c.fill(G.hole); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#5258b8'; c.lineWidth = (small ? 1.6 : 2.2) * q / k; c.stroke(G.road);
     for (const a of G.areas) { if (a.b) { const t = cl((now - a.t) / 380); a.col = mix(a.a, a.b, out(t)); if (t >= 1) { a.col = a.b; a.b = null; } } const h = a === sel || a === hover; c.fillStyle = `rgb(${a.col.map(Math.round)})`; c.fill(a.path); c.strokeStyle = '#0f1138'; c.lineWidth = 1.5 * q / k; if (a.n !== 'The World Islands') c.stroke(a.path); }
     const h = sel || hover; if (h) { c.strokeStyle = '#fff'; c.lineWidth = 3.4 * q / k; c.stroke(h.path); }
-    c.setTransform(1, 0, 0, 1, 0, 0); names(P, k); if (busy > now) dirty = true;
+    c.setTransform(1, 0, 0, 1, 0, 0); names(P, k, still); if (!still && busy > now) dirty = true;
   }
   /* names: inside the area when there is room, otherwise next to it only for the best known ones, never on top of each other */
-  function names(P, k) {
-    const al = cl((wide - .55) / .4); if (al <= 0) return; const put = [], fs = (small ? 10.5 : 12.5) * q, free = b => !put.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]); c.textAlign = 'center'; c.textBaseline = 'middle';
+  function names(P, k, still) {
+    const al = still ? +(k >= fit.k * .99 && k < start().k * .98 || !!sel) : cl((wide - .55) / .4); if (al <= 0) return; const put = [], fs = (small ? 10.5 : 12.5) * q, free = b => !put.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]); c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const a of G.rank) { const t = a.s || a.n, z = Math.min(1.5, Math.max(1, a.d * k / (30 * q))), f = fs * z; c.font = `700 ${f}px Onest,sans-serif`; const w = c.measureText(t).width, [x, y] = P(...a.c); if (x < -w || x > W + w || y < 0 || y > H || sel && !small && x - w / 2 < W * .27 || sel && small && y < H * .36) continue; const inn = a.hw * k > w / 2 + 3 * q && a.d * k > f * .75 && !a.sea, key = a.key < (small ? 13 : 22) || k > fit.k * 1.7; if (!inn && !key) continue; const X = inn ? x : Math.min(W - w / 2 - 6 * q, Math.max(w / 2 + 6 * q, x)); if (Math.abs(X - x) > w) continue; const b = [X - w / 2 - 5 * q, y - f * .72, X + w / 2 + 5 * q, y + f * .72]; if (!free(b)) continue; put.push(b); const on = a.col[0] + a.col[1] > 300; c.globalAlpha = al; if (inn && on) { c.fillStyle = '#171433'; } else { c.strokeStyle = 'rgba(15,17,56,.92)'; c.lineWidth = 4.5 * q; c.strokeText(t, X, y); c.fillStyle = '#fff'; } c.fillText(t, X, y); c.globalAlpha = 1; }
   }
   function hit(x, y, r) { if (!G || !G.T) return null; c.setTransform(...G.T); let f = null; for (let i = G.areas.length - 1; i >= 0; i--) if (c.isPointInPath(G.areas[i].path, x, y)) { f = G.areas[i]; break; } c.setTransform(1, 0, 0, 1, 0, 0); if (f || !r) return f; let d0 = r; for (const a of G.areas) { const T = G.T, X = T[0] * a.c[0] + T[2] * a.c[1] + T[4], Y = T[1] * a.c[0] + T[3] * a.c[1] + T[5], d = Math.hypot(X - x, Y - y) - a.d * G.T_k; if (d < d0) { d0 = d; f = a; } } return f; }

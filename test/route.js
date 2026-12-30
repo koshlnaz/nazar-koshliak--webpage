@@ -6,7 +6,7 @@
   const K = [[0, 30, my(42), 74], [.10, 30, my(44), 66], [.20, 31, my(48.6), 24], [.30, 30.5, my(48.8), 22], [.42, 16.6, my(49.8), 17], [.50, 16, my(49.9), 16], [.60, 12.2, my(48), 12], [.68, 13, my(47.5), 13], [.76, 35, my(37.5), 70], [.84, 53.8, my(25), 19], [.93, 54.6, my(25.1), 9], [1, 55.27, my(25.2), .5]];
   const cam = p => { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= p) i++; const a = K[i], b = K[i + 1], t = ez(cl((p - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, Math.exp(Math.log(a[3]) + (Math.log(b[3]) - Math.log(a[3])) * t)]; };
   const legs = [[0, 1, .33, .44], [1, 2, .52, .60], [2, 3, .69, .84]], arc = (a, b, t) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = d * .16 * 4 * t * (1 - t); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + k]; };
-  const size = () => { q = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * q; H = cv.height = cv.clientHeight * q; draw(P); };
+  const size = () => { q = Math.min(devicePixelRatio || 1, matchMedia('(max-width:820px)').matches ? 1.5 : 2); W = cv.width = innerWidth * q; H = cv.height = cv.clientHeight * q; draw(P); };
   function draw(p) {
     P = p; if (!G || !W) return; const small = matchMedia('(max-width:820px),(max-width:1100px) and (orientation:portrait)').matches, [x0, y0, w] = cam(p), k = Math.max(W, H * (small ? .62 : 1)) / w, X = x => W * (small ? .5 : .56) + (x - x0) * k, Y = y => H * (small ? .38 : .48) - (y - y0) * k; c.fillStyle = '#0f1138'; c.fillRect(0, 0, W, H);
     const poly = r => { c.moveTo(X(r[0] / 100), Y(r[1] / 100)); for (let i = 2; i < r.length; i += 2)c.lineTo(X(r[i] / 100), Y(r[i + 1] / 100)); c.closePath(); };

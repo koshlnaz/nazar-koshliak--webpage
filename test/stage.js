@@ -25,11 +25,11 @@ const pins=$('#pins');let PB=[];const setPins=()=>{pins.innerHTML=A.p.map(p=>`<b
 /* ---- frames: coarse first, then all of them; only a few stay unpacked in memory */
 const store={},name=(k,i)=>`${DIR}${k}/${String(i).padStart(3,'0')}.webp`;let blob=[],bmp=new Map(),busy=new Set(),cur_='downtown';
 let hour=17,vel=0,dragging=null,zoom=0,zx=.5,zy=.5,dirty=true,lock=false;
-let Q=N/24;
+let Q=N/24,turned=false;const turnOn=()=>{if(!turned){turned=true;dispatchEvent(new Event('turned'));}};
 function open_(k){cur_=k;A=AREAS[k];N=(FR[k]&&FR[k].n)||120;Q=N/24;if(!store[k]){const st=store[k]={blob:new Array(N),order:[]},s0=Math.round(hour*Q)%N;st.order.push(s0);for(const g of[N/10,N/20,N/40,1])for(let j=0;j<N;j+=g){const i=(s0+j)%N;if(!st.order.includes(i))st.order.push(i);}
   const have=FR[k]&&FR[k].f;if(have){st.order=st.order.filter(i=>have.includes(i));if(!st.order.length)st.order=[...have];}
   const one=async i=>{if(st.blob[i])return;try{const r=await fetch(name(k,i));if(r.ok){st.blob[i]=await r.blob();if(cur_===k)dirty=true;}}catch(e){}};
-  st.first=one(st.order.shift());st.first.then(()=>Promise.all([0,1,2,3].map(async()=>{while(st.order.length){if(cur_!==k)await new Promise(r=>setTimeout(r,900));await one(st.order.shift());}})));}
+  st.first=one(st.order.shift());st.first.then(()=>Promise.all([0,1,2,3].map(async()=>{while(st.order.length){if(small&&!turned&&st.blob.filter(Boolean).length>=9)await new Promise(r=>addEventListener('turned',r,{once:true}));if(cur_!==k)await new Promise(r=>setTimeout(r,900));await one(st.order.shift());}})));}
  blob=store[k].blob;for(const b of bmp.values())b.close();bmp=new Map();busy=new Set();last=null;setPins();return store[k].first;}
 const want=i=>{if(bmp.has(i)){const b=bmp.get(i);bmp.delete(i);bmp.set(i,b);return b;}if(blob[i]&&!busy.has(i)){const m=bmp,z=busy;z.add(i);createImageBitmap(blob[i]).then(b=>{if(m!==bmp){b.close();return;}m.set(i,b);z.delete(i);dirty=true;while(m.size>16){const[k,o]=m.entries().next().value;m.delete(k);if(o!==last)o.close();}});}return null;};
 /* the sharpest picture of the very frame that stands still */
@@ -60,9 +60,9 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-t0)/1000||
  if(dirty&&stage.getBoundingClientRect().bottom>0){dirty=false;paint();page();}}requestAnimationFrame(loop);addEventListener('resize',()=>dirty=true);
 /* ---- turning: a sweep across the whole screen is half a day */
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input')||lock)return;glide=null;vel=0;dragging={x:e.clientX,h:hour,t:e.timeStamp};stage.setPointerCapture(e.pointerId);stage.classList.add('drag');});
-stage.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.abs(e.clientX-dragging.x)>2)moved=true;const k=(small?20:13)/innerWidth,n=dragging.h+(e.clientX-dragging.x)*k,dt=Math.max(1,e.timeStamp-dragging.t);vel=vel*.6+(n-hour)/dt*1000*.4;hour=n;dragging={x:e.clientX,h:n,t:e.timeStamp,m:moved};dirty=true;});
+stage.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.abs(e.clientX-dragging.x)>2){moved=true;turnOn();}const k=(small?20:13)/innerWidth,n=dragging.h+(e.clientX-dragging.x)*k,dt=Math.max(1,e.timeStamp-dragging.t);vel=vel*.6+(n-hour)/dt*1000*.4;hour=n;dragging={x:e.clientX,h:n,t:e.timeStamp,m:moved};dirty=true;});
 const drop=()=>{if(!dragging)return;dragging=null;stage.classList.remove('drag');vel=Math.max(-14,Math.min(14,vel));if(calm||Math.abs(vel)<=.35){vel=0;settle();}dirty=true;};stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
-day.addEventListener('input',()=>{glide=null;vel=0;hour=+day.value;dirty=true;});day.addEventListener('change',settle);
+day.addEventListener('input',()=>{turnOn();glide=null;vel=0;hour=+day.value;dirty=true;});day.addEventListener('change',settle);
 /* ---- choosing a model */
 const tabs=$('#areas'),word=$('#word');tabs.innerHTML=Object.keys(AREAS).map(k=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k==='downtown'}">${AREAS[k].t}</button>`).join('');
 const fitWord=()=>{word.style.fontSize='';const m=innerWidth*(small?.97:.925),w=word.scrollWidth;if(w>m)word.style.fontSize=parseFloat(getComputedStyle(word).fontSize)*m/w+'px';};addEventListener('resize',fitWord);document.fonts.ready.then(fitWord);
@@ -70,7 +70,7 @@ async function swap(k){if(!k||k===cur_||lock)return;lock=true;glide=null;vel=0;f
 let moved=false;
 /* ---- flying down to a place and back */
 const box=$('#place'),film=box.querySelector('video');let cur=null,back=null;const run=(ms,f)=>new Promise(r=>{if(calm){f(1);dirty=true;return r();}const s=performance.now(),k=t=>{const p=Math.min(1,(t-s)/ms);f(p);dirty=true;p<1?requestAnimationFrame(k):r();};requestAnimationFrame(k);});const io=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-async function land(i){if(lock)return;const p=A.p[i];cur=p;back=PB[i];glide=null;vel=0;lock=true;document.body.classList.add('away');film.style.display=p.v?'':'none';if(p.v){film.poster=`${ROOT}place/${p.v}.jpg`;film.src=`${ROOT}place/${p.v}.mp4`;}const a=((hour%24)+24)%24;let d=p.h-a;if(d>12)d-=24;if(d<-12)d+=24;await run(Math.min(1100,260+Math.abs(d)*110),u=>{hour=a+d*io(u);});
+async function land(i){if(lock)return;turnOn();const p=A.p[i];cur=p;back=PB[i];glide=null;vel=0;lock=true;document.body.classList.add('away');film.style.display=p.v?'':'none';if(p.v){film.poster=`${ROOT}place/${p.v}.jpg`;film.src=`${ROOT}place/${p.v}.mp4`;}const a=((hour%24)+24)%24;let d=p.h-a;if(d>12)d-=24;if(d<-12)d+=24;await run(Math.min(1100,260+Math.abs(d)*110),u=>{hour=a+d*io(u);});
  const q=proj(p.x,p.y,p.z*.4,p.h);zx=q[0];zy=q[1];box.style.setProperty('--pc',p.c);box.classList.toggle('wide',!!p.w);box.querySelector('h2').textContent=p.n;box.querySelector('p').textContent=tr(p.t);box.querySelector('a.go').href=wa(`Hi Nazar, I came from your website. I'd like to ask about ${p.n}.`);
  stage.classList.add('fly');await run(720,u=>{zoom=u*u;if(u>.55&&!box.classList.contains('on')){box.classList.add('on');requestAnimationFrame(()=>box.classList.add('in'));film.play().catch(()=>{});}});box.querySelector('a.go').focus({preventScroll:true});document.body.style.overflow='hidden';}
 async function rise(){if(!cur)return;cur=null;document.body.style.overflow='';box.classList.remove('in');await run(620,u=>{zoom=(1-u)*(1-u);});zoom=0;stage.classList.remove('fly');box.classList.remove('on');document.body.classList.remove('away');film.pause();lock=false;settle();back&&back.focus({preventScroll:true});}
