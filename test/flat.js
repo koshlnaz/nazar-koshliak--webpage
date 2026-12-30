@@ -15,7 +15,7 @@
   async function go(k, dir) {
     if (fly) return; close(); const end = () => { fly = null; s.hold = false; el.classList.remove('flying'); s.drawn = -1; }; fly = { k }; s.hold = true; el.classList.add('flying'); let L = null; try { L = calm ? null : await Promise.race([load(k), new Promise(r => setTimeout(() => r(null), 2500))]); } catch (e) { }
     if (!L) { end(); jump(dir > 0 ? at(M.wi[k - 1]) : 0); return; }
-    const t0 = performance.now(), D = dir > 0 ? 1250 : 950; let last = -1; if (dir < 0) jump(0), s.hold = true; await new Promise(r => { const f = t => { const u = cl((t - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, i = Math.round((dir > 0 ? e : 1 - e) * 26); if (i !== last) { last = i; const n = L.near(i); if (n !== L.cur) L.show(n); } u < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+    const t0 = performance.now(), D = dir > 0 ? 1250 : 950; let last = -1; if (dir < 0) jump(0), s.hold = true; await new Promise(r => { const f = t => { const u = cl((t - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, n = L.near((dir > 0 ? e : 1 - e) * 26); if (n !== last) { last = n; L.show(n); } u < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
     if (dir > 0) jump(at(M.wi[k - 1])); await new Promise(r => setTimeout(r, 60)); end(); L.sleep();
   }
   btn.forEach((b, i) => b.onclick = () => go(i + 1, 1)); back.onclick = () => go(near()[0] + 1, -1);
