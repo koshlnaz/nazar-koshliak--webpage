@@ -13,7 +13,7 @@
   /* ---- header: colour of the block under it */
   const head = document.getElementById('top'), blocks = () => qa('.scrub,.ctc,.lift,.g-top,section,footer').filter(e => !e.closest('#place')); let B = blocks(), last = -1, cur = null, seg = [], sg = null, nav = qa('#top nav a,#menu a');
   const under = () => { let r = null; for (const e of B) { const b = e.getBoundingClientRect(); if (b.top <= 40 && b.bottom > 40 && !(e.dataset.lead && !e._open)) r = e; } return r; };
-  function theme() { const e = under(); if (!e) return; const clear = e.matches('.scrub,.ctc,.lift,.g-top') && !(e.matches('.scrub') && e.getBoundingClientRect().bottom < innerHeight * .9); head.classList.toggle('solid', !clear); const c = clear ? (e.style.getPropertyValue('--hi') || e.dataset.hi || '#fff') : '#171433'; if (head._c !== c) { head._c = c; head.style.color = c; if (sg) sg.style.color = c; } head.classList.toggle('veil', !!e._veil); head.classList.toggle('navy', e.matches('.ctc') && e.getBoundingClientRect().top < -8); }
+  function theme() { const e = under(); if (!e) return; const clear = e.matches('.scrub,.ctc,.lift,.g-top') && !(e.matches('.scrub') && e.getBoundingClientRect().bottom < innerHeight * .9); head.classList.toggle('solid', !clear); const c = e._neon ? '#fff' : clear ? (e.style.getPropertyValue('--hi') || e.dataset.hi || '#fff') : '#171433'; if (head._c !== c) { head._c = c; head.style.color = c; if (sg) sg.style.color = c; } head.classList.toggle('veil', !!e._veil); head.classList.toggle('navy', e.matches('.ctc') && e.getBoundingClientRect().top < -8); }
   /* ---- where am I: one bar per chapter */
   if (J) {
     const n = document.createElement('nav'); n.id = 'seg'; n.setAttribute('aria-label', 'Chapters'); n.innerHTML = L.map(d => `<a href="${rel(d.dataset.u)}"><i></i><span data-t="${d.dataset.k}"></span></a>`).join(''); head.after(n); sg = n; seg = [...n.children];
@@ -31,6 +31,8 @@
     put(); if (hold) { const ro = new ResizeObserver(() => hold && put()); ro.observe(J); const free = () => { if (!hold) return; hold = false; ro.disconnect(); }; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, free, { passive: true, once: true })); setTimeout(free, 3500); }
     addEventListener('pagehide', () => { if (cur) try { sessionStorage.setItem('road', JSON.stringify({ u: cur.dataset.u, o: (scrollY - top(cur)) / innerHeight })); } catch (e) { } });
   }
+  /* the neon opening belongs to the first screen only */
+  { let was = false; try { was = !!sessionStorage.getItem('neon'); } catch (e) { } const nt = (performance.getEntriesByType('navigation')[0] || {}).type; if (own && own === L[0] && scrollY < 40 && !calm && (!was || nt === 'reload')) D.classList.add('neon'); }
   /* ---- a jump from the menu: the new chapter opens like a window */
   function go(d, push) {
     hold = false; const jump = () => { scrollTo({ top: Math.round(top(d)), behavior: 'instant' }); (window.Scrubs || []).forEach(s => s.snap()); last = -1; tick(); };
