@@ -90,3 +90,7 @@ header nav a{position:relative;padding:6px 0}header nav a:after{content:"";posit
 }
 @media(min-width:821px) and (max-width:1180px) and (orientation:landscape){#seg{display:flex}}
 @media(prefers-reduced-motion:reduce){.beat>*,.beat.on>*{transition:none;transform:none}}
+/* the picture of the contact part stays while the form is longer than the screen */
+@media(min-width:1101px),(min-width:821px) and (orientation:landscape){.ctc .pic{position:sticky;top:0;height:100svh;align-self:start}}
+header.navy{background:#14163f}
+@media(max-width:374px){.logo{font-size:15px}header .go{padding:0 13px}}
