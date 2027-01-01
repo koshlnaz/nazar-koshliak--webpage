@@ -1,3 +1,5 @@
+/* a film starts the ordinary way. Some older iPhones refuse films from a host that does not send them in parts: then the page fetches the whole film itself */
+window.Film = (v, url) => { const k = v._n = (v._n || 0) + 1; let used = false; const own = async () => { if (used || v._n !== k) return; used = true; try { const r = await fetch(url); if (!r.ok) return; const b = await r.blob(); if (v._n !== k) return; const go = v._go; v.src = URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); v.load(); if (go) v.play().catch(() => { }); } catch (e) { } }; v.addEventListener('error', own, { once: true }); v.src = url; v.load(); if (/Apple/.test(navigator.vendor)) setTimeout(() => { if (v.readyState < 1 && v.networkState !== 2) own(); }, 3000); return v; };
 /* the five main pages are one long road: it scrolls forward and back, no page is ever loaded again.
    Every address (services/, about/ ...) still has its own page; the other chapters wait inside <template> */
 (() => {

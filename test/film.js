@@ -3,19 +3,19 @@
 (() => {
   const D = document.documentElement, R = D.dataset.root || '', small = matchMedia('(max-width:820px),(max-width:1100px) and (orientation:portrait)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ez = t => t * t * (3 - 2 * t), $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], wait = ms => new Promise(r => setTimeout(r, ms));
-  const src = v => { if (!v.src) { v.src = R + 'films/' + v.dataset.f + (small ? 'p' : '') + '.mp4?v=' + (D.dataset.v || 0); v.preload = 'auto'; v.load(); } return v; };
+  const src = v => { if (!v.src) { v.preload = 'auto'; Film(v, R + 'films/' + v.dataset.f + (small ? 'p' : '') + '.mp4?v=' + (D.dataset.v || 0)); } return v; };
   /* words of a film */
   const words = (sec, v) => { const L = $$('[data-a]', sec).map(b => ({ b, a: +b.dataset.a, z: +b.dataset.b, on: -1 })); const at = t => { for (const o of L) { const s = t < o.a ? 0 : t > o.z ? 2 : 1; if (s !== o.on) { o.on = s; o.b.classList.toggle('on', s === 1); o.b.classList.toggle('past', s === 2); o.b.inert = s !== 1; } } }; let id = 0; const run = () => { id = 0; at(v.currentTime); if (sec._tick) sec._tick(v.currentTime); if (!v.paused && !v.ended) id = requestAnimationFrame(run); }; for (const e of ['play', 'seeked', 'pause', 'ended']) v.addEventListener(e, () => { if (!id) id = requestAnimationFrame(run); }); return at; };
   const play = v => { const p = v.play(); return p ? p.then(() => true, () => false) : Promise.resolve(true); };
   /* may = it can be played now without waiting */
-  const may = (v, ms) => v.readyState >= 3 ? Promise.resolve(true) : new Promise(r => { const t = setTimeout(() => r(v.readyState >= 3), ms); v.addEventListener('canplay', () => { clearTimeout(t); r(true); }, { once: true }); v.addEventListener('error', () => { clearTimeout(t); r(false); }, { once: true }); });
+  const may = (v, ms) => v.readyState >= 3 ? Promise.resolve(true) : new Promise(r => { const t = setTimeout(() => r(v.readyState >= 3), ms); v.addEventListener('canplay', () => { clearTimeout(t); r(true); }, { once: true }); });
 
   /* ---- films that play while they are on the screen */
   for (const sec of $$('[data-film]')) {
     if (sec.id === 'trip') continue; const v = $('.vf', sec), at = words(sec, v), last = Math.max(...$$('[data-a]', sec).map(b => +b.dataset.a), 0); at(0);
     if (v.dataset.p) v.poster = R + 'films/' + v.dataset.p + (small ? '_m' : '') + '.webp';
     new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); src(v); } }, { rootMargin: '120% 0px' }).observe(sec);
-    new IntersectionObserver(l => { const on = l[l.length - 1].isIntersecting; if (!on) return v.pause(); if (v.ended && !v.loop) return; if (calm) return at(last); src(v); play(v).then(ok => { if (!ok && v.paused && !v.currentTime) at(last); }); }, { threshold: .3 }).observe(sec);
+    new IntersectionObserver(l => { const on = l[l.length - 1].isIntersecting; v._go = on; if (!on) return v.pause(); if (v.ended && !v.loop) return; if (calm) return at(last); src(v); play(v).then(ok => { if (!ok) setTimeout(() => { if (v.paused && !v.currentTime) at(last); }, 2500); }); }, { threshold: .3 }).observe(sec);
     $$('.stops button', sec).forEach(b => b.onclick = () => { src(v); v.currentTime = +b.dataset.at; play(v); });
     const S = $$('.stops button', sec); if (S.length) sec._tick = t => { let k = -1; S.forEach((b, i) => { if (t >= +b.dataset.at - .05) k = i; }); if (sec._k !== k) { sec._k = k; S.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); } };
     if (sec.dataset.day !== undefined) { const h0 = +sec.dataset.day, ink = h => h < 6.35 || h >= 18.3 ? '#ffffff' : h < 8 ? '#2a1740' : h < 15.8 ? '#12233f' : '#2a1740'; sec._tick = t => { const c = ink((h0 + t / v.duration * 24) % 24); if (sec._c !== c && v.duration) { sec._c = c; sec.style.color = c; sec.style.setProperty('--hi', c); } }; }
