@@ -8,12 +8,12 @@
     for (const u of ord) { let d = own; if (u !== own.dataset.u) { const t = qa('template', J).find(t => t.dataset.u === u); d = document.createElement('div'); d.className = 'chap'; d.dataset.u = u; d.dataset.title = t.dataset.title; d.dataset.k = t.dataset.k; d.append(t.content); t.remove(); } J.append(d); L.push(d); }
   }
   /* the address in the bar changes while you scroll, so every link and picture gets its full address now */
-  for (const a of qa('a[href]')) if (!/^([a-z]+:|#)/i.test(a.getAttribute('href'))) a.setAttribute('href', a.href); for (const i of qa('img[src]')) i.setAttribute('src', i.src);
+  for (const a of qa('a[href]')) if (!/^([a-z]+:|#)/i.test(a.getAttribute('href'))) a.setAttribute('href', a.href); for (const i of qa('source[srcset]')) i.setAttribute('srcset', new URL(i.getAttribute('srcset'), location.href).href); for (const i of qa('img[src]')) i.setAttribute('src', i.src);
   const rel = u => new URL(u, BASE).href, top = e => e.getBoundingClientRect().top + scrollY, by = u => L.find(d => d.dataset.u === u);
   /* ---- header: colour of the block under it */
-  const head = document.getElementById('top'), blocks = () => qa('.scrub,.ctc,.lift,.g-top,section,footer').filter(e => !e.closest('#place')); let B = blocks(), last = -1, cur = null, seg = [], sg = null, nav = qa('#top nav a,#menu a');
-  const under = () => { let r = null; for (const e of B) { const b = e.getBoundingClientRect(); if (b.top <= 40 && b.bottom > 40 && !(e.dataset.lead && !e._open)) r = e; } return r; };
-  function theme() { const e = under(); if (!e) return; const clear = e.matches('.scrub,.ctc,.lift,.g-top') && !(e.matches('.scrub') && e.getBoundingClientRect().bottom < innerHeight * .9); head.classList.toggle('solid', !clear); const c = e._neon ? '#fff' : clear ? (e.style.getPropertyValue('--hi') || e.dataset.hi || '#fff') : '#171433'; if (head._c !== c) { head._c = c; head.style.color = c; if (sg) sg.style.color = c; } head.classList.toggle('veil', !!e._veil); head.classList.toggle('navy', e.matches('.ctc') && e.getBoundingClientRect().top < -8); }
+  const head = document.getElementById('top'), blocks = () => qa('.full,.ctc,.lift,.g-top,section,footer').filter(e => !e.closest('#place')); let B = blocks(), last = -1, cur = null, seg = [], sg = null, nav = qa('#top nav a,#menu a');
+  const under = () => { let r = null; for (const e of B) { const b = e.getBoundingClientRect(); if (b.top <= 40 && b.bottom > 40) r = e; } return r; };
+  function theme() { const e = under(); if (!e) return; const clear = e.matches('.full,.ctc,.lift,.g-top') && !(e.matches('.full:not(#trip)') && e.getBoundingClientRect().top < -innerHeight * .3); head.classList.toggle('solid', !clear); const c = e._neon ? '#fff' : clear ? (e.style.getPropertyValue('--hi') || e.dataset.hi || '#fff') : '#171433'; if (head._c !== c) { head._c = c; head.style.color = c; if (sg) sg.style.color = c; } head.classList.toggle('veil', !!e._veil); head.classList.toggle('navy', e.matches('.ctc') && e.getBoundingClientRect().top < -8); }
   /* ---- where am I: one bar per chapter */
   if (J) {
     const n = document.createElement('nav'); n.id = 'seg'; n.setAttribute('aria-label', 'Chapters'); n.innerHTML = L.map(d => `<a href="${rel(d.dataset.u)}"><i></i><span data-t="${d.dataset.k}"></span></a>`).join(''); head.after(n); sg = n; seg = [...n.children];
@@ -35,12 +35,12 @@
   { let was = false; try { was = !!sessionStorage.getItem('neon'); } catch (e) { } const nt = (performance.getEntriesByType('navigation')[0] || {}).type; if (own && own === L[0] && scrollY < 40 && !calm && (!was || nt === 'reload')) D.classList.add('neon'); }
   /* ---- a jump from the menu: the new chapter opens like a window */
   function go(d, push) {
-    hold = false; const jump = () => { scrollTo({ top: Math.round(top(d)), behavior: 'instant' }); (window.Scrubs || []).forEach(s => s.snap()); last = -1; tick(); };
+    hold = false; const jump = () => { scrollTo({ top: Math.round(top(d)), behavior: 'instant' }); dispatchEvent(new Event('jumped')); last = -1; tick(); };
     if (push) history.pushState({ j: 1 }, '', rel(d.dataset.u)); if (document.startViewTransition && !calm) { D.classList.add('jump'); document.startViewTransition(jump).finished.finally(() => D.classList.remove('jump')); } else jump();
   }
   document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || !J || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return; const d = L.find(d => rel(d.dataset.u) === a.href); if (!d) return; e.preventDefault(); document.getElementById('menu').hidden = true; document.getElementById('mb').setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; go(d, true); });
   addEventListener('popstate', () => { const d = L.find(d => rel(d.dataset.u) === location.href.split('#')[0]); if (d) go(d, false); });
   function tick() { if (scrollY === last && !tick.force) return; last = scrollY; where(); theme(); }
-  const loop = () => { requestAnimationFrame(loop); tick(); }; requestAnimationFrame(loop); setInterval(() => { last = -1; }, 250); addEventListener('resize', () => { last = -1; });
+  let rq = 0; const ask = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; tick(); }); }; addEventListener('scroll', ask, { passive: true }); setInterval(() => { last = -1; ask(); }, 400); ask(); addEventListener('resize', () => { last = -1; });
   window.Road = { go: u => by(u) && go(by(u), true), theme };
 })();
