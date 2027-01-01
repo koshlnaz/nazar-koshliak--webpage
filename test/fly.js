@@ -84,7 +84,7 @@
     }
     size() { const r = this.cv.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, VID && small ? 1000 / innerWidth : 1.5) * [1, .72, .5][light]; this.W = Math.max(1, Math.round((r.width || innerWidth) * q)); this.H = Math.max(1, Math.round((r.height || innerHeight) * q)); this.cv.width = this.W; this.cv.height = this.H; this.drawn = -1; }
     async load() {
-      if (this.on_) return; this.on_ = true; const j = (await seqInfo())[this.key]; if (!j) return; this.n = j.n; const way = small ? 'm' : 'd'; let v = small && j.m ? j.m : j.d, only = null;
+      if (this.on_) return; this.on_ = true; const j = (await seqInfo())[this.key]; if (!j) return; this.n = j.n; const way = small ? 'm' : 'd'; this.wl = j.wall && j.wall[way]; let v = small && j.m ? j.m : j.d, only = null;
       if (VID && j.c && j.c[way] && !this.noclip) {
         const old = () => { if (this.noclip) return; this.noclip = true; this.clip = null; this.inClip = false; this.drawn = -1; this.st = 1; this.blob = []; this.on_ = false; this.load(); }, c = new Clip(ROOT + 'seq/' + j.c[way], (im, i, k) => { if (this.inClip) { this.paint(im, k); this.drawn = i; } }); c.raw = true; c.fail = old;
         try { await c.head(); } catch (e) { return old(); } this.clip = c; setTimeout(() => { if (this.clip === c && this.lay === undefined) try { this.lay = new Layer(this); } catch (e) { this.lay = 0; } }, this.near ? 60 : 0); only = c.first; c.load().then(() => { if (this.key === 'fly') { window.flown = true; dispatchEvent(new Event('flown')); } }).catch(old); if (!only || !j.h) return; v = j.h[way]; this.st = v.st; this.cut = only - v.st / 2;
